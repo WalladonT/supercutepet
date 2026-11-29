@@ -1,0 +1,13 @@
+
+# godot-mcp: begin managed Codex MCP server
+[mcp_servers.godot-mcp]
+command = "C:\\nvm4w\\nodejs\\node.exe"
+args = [
+  "C:\\nvm4w\\nodejs\\node_modules\\@srdarkx\\godot-mcp\\dist\\index.js",
+  "start",
+  "D:\\Godot_Game\\supercutepet",
+  "--tool-profile",
+  "full"
+]
+startup_timeout_sec = 60
+# godot-mcp: end managed Codex MCP server
