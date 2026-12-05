@@ -70,7 +70,7 @@ func clear_screen(backdrop: String = "market", veil: float = 0.8) -> void:
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(wash)
-	panel(Rect2(28,20,1224,70),Color(1.0,0.98,0.95,0.94),24)
+	panel(Rect2(28,20,1224,70),Color.TRANSPARENT,24)
 	label("SUPER CUTE PET", Rect2(48, 33, 400, 28), 21)
 	feedback = Feedback.new()
 	screen.add_child(feedback)
@@ -233,18 +233,17 @@ func show_shop() -> void:
 		show_rewards()
 		return
 	music.play_track("shop")
-	clear_screen("market",0.12)
-	panel(Rect2(28,177,1224,136),Color(1.0,0.98,0.95,0.91),24)
-	panel(Rect2(28,321,1224,242),Color(1.0,0.98,0.95,0.88),28)
-	panel(Rect2(48,564,660,90),Color(1.0,0.98,0.95,0.94),22)
-	panel(Rect2(257,105,995,62),Color(1.0,0.98,0.95,0.94),22)
+	clear_screen("market",0.0)
+	panel(Rect2(28,177,1224,136),Color.TRANSPARENT,24)
+	panel(Rect2(28,321,1224,242),Color.TRANSPARENT,28)
+	panel(Rect2(48,564,660,90),Color.TRANSPARENT,22)
+	panel(Rect2(257,105,995,62),Color.TRANSPARENT,22)
 	hud()
 	art("shop",Rect2(48,97,170,85))
 	shop_controls()
 	var reroll_cost: int = run.cost_quote("reroll",int(Repo.balance("reroll_cost"))).amount
 	round_action("Reroll · %d gold" % reroll_cost,Vector2(1168,105),"",func():
 		if run.reroll(): finish_shop_action("Fresh finds for your friends."),run.gold < reroll_cost or run.shop_frozen,"reroll").tooltip_text = "Unfreeze before rerolling." if run.shop_frozen else "Reroll\n"+run.price_description("reroll",int(Repo.balance("reroll_cost")))
-	label("FREE" if reroll_cost == 0 else "%d gold" % reroll_cost,Rect2(1092,119,72,24),16,MUTED,true)
 	for i in run.offers.size(): offer_card(i)
 	label("Your cuddle crew", Rect2(48, 320, 350, 35), 25)
 	for i in Run.TEAM_SIZE: party_card(i)
@@ -277,7 +276,6 @@ func shop_controls() -> void:
 		run.upgrade_shop()
 		finish_shop_action(run.message),run.upgrade_error() != "")
 	upgrade.tooltip_text = "Upgrade shop\n"+(run.upgrade_error() if run.upgrade_error() != "" else "Add one offer and unlock higher tiers.\nCost: %d gold" % cost)
-	label("MAX" if run.shop_level == Repo.levels() else "%d gold" % cost,Rect2(602,119,90,24),16,MUTED,true)
 	round_action("❄ Frozen" if run.shop_frozen else "❄ Freeze",Vector2(946,105),"",func():
 		run.toggle_freeze()
 		finish_shop_action(run.message),false,"freeze",run.shop_frozen).tooltip_text = "Unfreeze shop" if run.shop_frozen else "Freeze for free: preserve unsold offers for the next shop."
@@ -299,23 +297,22 @@ func zone(rect: Rect2, type: String, index: int, tooltip: String = "") -> Panel:
 	return z
 
 func offer_card(i: int) -> void:
-	var cell: float = 1180.0 / maxi(run.shop_capacity(),run.offers.size())
-	var x: float = 48 + i * cell
+	var cell: float = 150.0
+	var count: int = maxi(run.shop_capacity(),run.offers.size())
+	var x: float = 640.0 - count * cell * 0.5 + i * cell
 	var offer: Dictionary = run.offers[i]
 	if offer.is_empty():
 		return
 	var is_pet: bool = offer.type == "pet"
 	var entry: Dictionary = Catalog.PETS[offer.id] if is_pet else Seals.DATA[offer.id]
-	var text_x: float = x + 110
-	var text_width: float = cell - 122
 	if is_pet:
-		var actor: PetActor = pet_actor(Catalog.pet(offer.id, "offer_%d" % i), Vector2(x + 53, 237), false, 88)
+		var actor: PetActor = pet_actor(Catalog.pet(offer.id, "offer_%d" % i), Vector2(x + cell * 0.5, 237), false, 88)
 		actor.stars.position.y = -63
 		actor.seal_widget.hide()
 	else:
 		var socket := SealSocket.new()
 		screen.add_child(socket)
-		socket.position = Vector2(x+20,206)
+		socket.position = Vector2(x+(cell-70)*0.5,206)
 		socket.size = Vector2(70,70)
 		socket.setup(offer.id,int(entry.tier)-1,"Shop offer")
 		pass # Detailed Seal names live in the hover panel.
@@ -323,7 +320,6 @@ func offer_card(i: int) -> void:
 	var priced_offer: Dictionary = offer.duplicate(true)
 	priced_offer.price = run.offer_price(i)
 	zone(Rect2(x, 176, cell - 10, 134), "offer", i, Info.offer(priced_offer,run.team) + "\n" + run.price_description(offer.type,int(offer.get("price",3))))
-	label("%d gold" % run.offer_price(i), Rect2(text_x, 280, text_width, 30), 16, MUTED)
 
 func party_card(i: int) -> void:
 	var x: float = 48 + (Run.TEAM_SIZE - 1 - i) * (1190.0 / Run.TEAM_SIZE)

@@ -42,19 +42,5 @@ static func offer(o: Dictionary, team: Array) -> String:
 	return pet(C.pet(o.id,"preview")) + "\n\nCost: %d gold • %d matching upgrade targets.\nDrag to recruit or merge." % [int(o.get("price",C.Repo.balance("pet_price"))),merges]
 
 static func enable_focus(control: Control) -> void:
+	# Keep keyboard navigation; information panels are created only by native hover.
 	control.focus_mode = Control.FOCUS_ALL
-	control.focus_entered.connect(func():
-		if control.tooltip_text.is_empty(): return
-		var tip := panel(control.tooltip_text)
-		tip.name = "FocusInfo"
-		tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tip.z_index = 100
-		control.add_child(tip)
-		await control.get_tree().process_frame
-		if not is_instance_valid(tip): return
-		var bounds := control.get_viewport_rect().size
-		var at := control.global_position + Vector2(0,control.size.y+6)
-		tip.global_position = Vector2(clampf(at.x,8,maxf(8,bounds.x-tip.size.x-8)),clampf(at.y,8,maxf(8,bounds.y-tip.size.y-8))))
-	control.focus_exited.connect(func():
-		var tip = control.get_node_or_null("FocusInfo")
-		if tip: tip.queue_free())
