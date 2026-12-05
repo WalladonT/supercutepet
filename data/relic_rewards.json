@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "max_owned": 0,
+  "choice_count": 3,
+  "prevent_duplicates": true,
+  "milestones": [
+    {
+      "wins": 1,
+      "tier_weights": {
+        "1": 100,
+        "2": 0,
+        "3": 0
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "wins": 3,
+      "tier_weights": {
+        "1": 65,
+        "2": 35,
+        "3": 0
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "wins": 5,
+      "tier_weights": {
+        "1": 30,
+        "2": 55,
+        "3": 15
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "wins": 7,
+      "tier_weights": {
+        "1": 10,
+        "2": 55,
+        "3": 35
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "wins": 9,
+      "tier_weights": {
+        "1": 0,
+        "2": 30,
+        "3": 70
+      },
+      "guaranteed_tier": 3
+    }
+  ],
+  "interval_battles": 2,
+  "duplicate_policy": "unique",
+  "progression": [
+    {
+      "battle": 1,
+      "tier_weights": {
+        "1": 80,
+        "2": 20,
+        "3": 0
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "battle": 10,
+      "tier_weights": {
+        "1": 25,
+        "2": 60,
+        "3": 15
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "battle": 20,
+      "tier_weights": {
+        "1": 10,
+        "2": 35,
+        "3": 55
+      },
+      "guaranteed_tier": 0
+    },
+    {
+      "battle": 30,
+      "tier_weights": {
+        "1": 0,
+        "2": 20,
+        "3": 80
+      },
+      "guaranteed_tier": 0
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "balance_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "combat_ruleset_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "starting_gold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "gold_per_round": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "team_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "starting_hearts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "required_wins": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "max_star_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "pet_price": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "sell_refund": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "reroll_cost": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "max_exchanges": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "max_trigger_depth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "max_ability_activations": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "star_multipliers": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0.01,
+        "maximum": 100
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "star_copy_thresholds": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "chaos": {
+      "type": "object",
+      "properties": {
+        "reserve_slots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "retirement_milestones": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "copies_per_star": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "donor_fraction": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "rounding": {
+          "enum": [
+            "ceil",
+            "floor",
+            "nearest"
+          ]
+        },
+        "innate_scaling": {
+          "enum": [
+            "completed_stars"
+          ]
+        },
+        "star_display_threshold": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "max_copies": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "max_permanent_stat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "reward_order": {
+          "const": [
+            "spoils",
+            "relic",
+            "retirement"
+          ]
+        },
+        "spoils": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "victory": {
+              "type": "boolean"
+            },
+            "defeat": {
+              "type": "boolean"
+            },
+            "draw": {
+              "type": "boolean"
+            },
+            "choice_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "pets": {
+              "type": "boolean"
+            },
+            "relics": {
+              "type": "boolean"
+            },
+            "allow_skip": {
+              "type": "boolean"
+            },
+            "preserve_stars": {
+              "type": "boolean"
+            },
+            "preserve_stats": {
+              "type": "boolean"
+            },
+            "preserve_seals": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled",
+            "victory",
+            "defeat",
+            "draw",
+            "choice_count",
+            "pets",
+            "relics",
+            "allow_skip",
+            "preserve_stars",
+            "preserve_stats",
+            "preserve_seals"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "reserve_slots",
+        "retirement_milestones",
+        "copies_per_star",
+        "donor_fraction",
+        "rounding",
+        "innate_scaling",
+        "star_display_threshold",
+        "max_copies",
+        "max_permanent_stat",
+        "reward_order",
+        "spoils"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "balance_version",
+    "combat_ruleset_version",
+    "starting_gold",
+    "gold_per_round",
+    "team_size",
+    "starting_hearts",
+    "required_wins",
+    "max_star_level",
+    "pet_price",
+    "sell_refund",
+    "reroll_cost",
+    "max_exchanges",
+    "max_trigger_depth",
+    "max_ability_activations",
+    "star_multipliers",
+    "star_copy_thresholds",
+    "chaos"
+  ],
+  "additionalProperties": false
+}

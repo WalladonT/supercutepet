@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "name": "First Steps",
+      "team": [
+        [
+          "duck",
+          "",
+          ""
+        ]
+      ],
+      "relics": []
+    },
+    {
+      "name": "Picnic Pals",
+      "team": [
+        [
+          "hamster",
+          "",
+          ""
+        ],
+        [
+          "bunny",
+          "",
+          ""
+        ]
+      ],
+      "relics": []
+    },
+    {
+      "name": "Pond Patrol",
+      "team": [
+        [
+          "turtle",
+          "",
+          "shield"
+        ],
+        [
+          "duck",
+          "",
+          ""
+        ],
+        [
+          "penguin",
+          "",
+          ""
+        ]
+      ],
+      "relics": [
+        "war_banner"
+      ]
+    },
+    {
+      "name": "Cozy Club",
+      "team": [
+        [
+          "penguin",
+          "sword",
+          "bell"
+        ],
+        [
+          "hamster",
+          "glove",
+          ""
+        ],
+        [
+          "cat",
+          "",
+          "shield"
+        ],
+        [
+          "penguin",
+          "spoon",
+          "hat"
+        ]
+      ],
+      "relics": [
+        "war_banner",
+        "healing_fountain"
+      ]
+    },
+    {
+      "name": "Pocket Rockets",
+      "team": [
+        [
+          "raccoon",
+          "sword",
+          "shield",
+          2
+        ],
+        [
+          "dragon",
+          "wand",
+          "bell"
+        ],
+        [
+          "bunny",
+          "sword",
+          "vest"
+        ],
+        [
+          "penguin",
+          "spoon",
+          "hat"
+        ],
+        [
+          "dragon",
+          "wand",
+          ""
+        ]
+      ],
+      "relics": [
+        "war_banner",
+        "echo_clock",
+        "guardian_angel"
+      ]
+    },
+    {
+      "name": "Cuddle Champions",
+      "team": [
+        [
+          "turtle",
+          "glove",
+          "vest",
+          2
+        ],
+        [
+          "raccoon",
+          "sword",
+          "bell"
+        ],
+        [
+          "cat",
+          "wand",
+          "shield"
+        ],
+        [
+          "penguin",
+          "spoon",
+          "hat"
+        ],
+        [
+          "dragon",
+          "wand",
+          ""
+        ]
+      ],
+      "relics": [
+        "war_banner",
+        "double_strike_banner",
+        "chaos_crown"
+      ]
+    }
+  ],
+  "seal_loadouts": [
+    [
+      "rage",
+      "thorns",
+      "recovery",
+      "opening_guard"
+    ],
+    [
+      "vampiric",
+      "berserker",
+      "healing_aura",
+      "guardian"
+    ],
+    [
+      "echo",
+      "rebirth",
+      "chain_lightning",
+      "last_stand"
+    ]
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "modify_stat",
+      "description": "Add ATK and maximum/current HP. Battle changes are temporary; shop changes are permanent bonuses.",
+      "parameters": {
+        "attack": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "multiply"
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 0,
+          "innate_scaling_default": "multiply"
+        },
+        "scale": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "seal_count"
+          ],
+          "default": "fixed"
+        },
+        "duration": {
+          "type": "string",
+          "enum": [
+            "battle",
+            "permanent"
+          ],
+          "default": "battle"
+        }
+      },
+      "targets": [
+        "self",
+        "ally_behind",
+        "ally_front",
+        "enemy_front",
+        "attacker",
+        "event_target",
+        "all_allies",
+        "all_enemies",
+        "splash_original",
+        "splash_next",
+        "behind_position"
+      ],
+      "phases": [
+        "battle",
+        "shop"
+      ]
+    },
+    {
+      "id": "deal_damage",
+      "description": "Secondary damage; cannot activate attack-only reactions.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "multiply"
+        }
+      },
+      "targets": [
+        "self",
+        "ally_behind",
+        "ally_front",
+        "enemy_front",
+        "attacker",
+        "event_target",
+        "all_allies",
+        "all_enemies",
+        "splash_original",
+        "splash_next"
+      ],
+      "phases": [
+        "battle"
+      ]
+    },
+    {
+      "id": "retaliate",
+      "description": "Secondary damage to attacker; cannot recurse through attack-only Thorns.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "multiply"
+        }
+      },
+      "targets": [
+        "attacker"
+      ],
+      "phases": [
+        "battle"
+      ]
+    },
+    {
+      "id": "heal",
+      "description": "Heal amount plus ceil(effective attack damage \u00c3\u2014 damage_ratio), capped at max HP, never revive.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "multiply"
+        },
+        "damage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 0,
+          "innate_scaling_default": "none"
+        }
+      },
+      "targets": [
+        "self",
+        "ally_behind",
+        "ally_front",
+        "enemy_front",
+        "attacker",
+        "event_target",
+        "all_allies",
+        "all_enemies",
+        "splash_original",
+        "splash_next"
+      ],
+      "phases": [
+        "battle"
+      ]
+    },
+    {
+      "id": "reduce_damage",
+      "description": "Accumulate reduction before HP subtraction.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 2,
+          "innate_scaling_default": "multiply"
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "before_damage"
+      ]
+    },
+    {
+      "id": "prevent_lethal",
+      "description": "On a lethal hit, leave remaining_hp (at most current HP).",
+      "parameters": {
+        "remaining_hp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "none"
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "before_damage"
+      ]
+    },
+    {
+      "id": "revive",
+      "description": "Restore ceil(max HP \u00c3\u2014 ratio) during faint resolution.",
+      "parameters": {
+        "ratio": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1,
+          "default": 0.4,
+          "innate_scaling_default": "none"
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "before_faint"
+      ]
+    },
+    {
+      "id": "increase_healing",
+      "description": "Add to pending heal amount performed by owner.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "multiply"
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "before_heal"
+      ]
+    },
+    {
+      "id": "intercept",
+      "description": "Redirect attack to wearer if original target is the living ally behind it.",
+      "parameters": {},
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "before_receive_attack"
+      ]
+    },
+    {
+      "id": "extra_attack",
+      "description": "One nonrecursive extra basic attack at ceil(current ATK \u00c3\u2014 ratio).",
+      "parameters": {
+        "ratio": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10,
+          "default": 0.5,
+          "innate_scaling_default": "none"
+        }
+      },
+      "targets": [
+        "enemy_front"
+      ],
+      "phases": [
+        "battle"
+      ],
+      "triggers": [
+        "after_attack_resolved"
+      ]
+    },
+    {
+      "id": "grant_gold",
+      "description": "Add gold to the run during a shop event.",
+      "parameters": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 1,
+          "innate_scaling_default": "none"
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "shop"
+      ]
+    },
+    {
+      "id": "modify_cost",
+      "description": "Modify cost. Explicit registered effect; never executes data as code.",
+      "parameters": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "pet",
+            "seal",
+            "reroll"
+          ],
+          "default": "pet"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 3
+        },
+        "free": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "shop"
+      ]
+    },
+    {
+      "id": "repeat_innate",
+      "description": "Repeat innate. Explicit registered effect; never executes data as code.",
+      "parameters": {},
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ]
+    },
+    {
+      "id": "random_team_boon",
+      "description": "Random team boon. Explicit registered effect; never executes data as code.",
+      "parameters": {
+        "attack": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 3
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 3
+        },
+        "healing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "default": 3
+        }
+      },
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ]
+    },
+    {
+      "id": "boon_heal",
+      "description": "Boon heal. Explicit registered effect; never executes data as code.",
+      "parameters": {},
+      "targets": [
+        "self"
+      ],
+      "phases": [
+        "battle"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "alive",
+      "description": "Owner is alive.",
+      "parameters": {}
+    },
+    {
+      "id": "attack_damage",
+      "description": "Damage was a basic attack, not splash/retaliation.",
+      "parameters": {}
+    },
+    {
+      "id": "attacker_enemy",
+      "description": "Attacker belongs to other team.",
+      "parameters": {}
+    },
+    {
+      "id": "positive_damage",
+      "description": "Effective damage > 0.",
+      "parameters": {}
+    },
+    {
+      "id": "is_killer",
+      "description": "Owner caused final faint.",
+      "parameters": {}
+    },
+    {
+      "id": "target_behind",
+      "description": "Event target is living ally directly behind owner.",
+      "parameters": {}
+    },
+    {
+      "id": "lethal_damage",
+      "description": "Pending damage after reductions is lethal.",
+      "parameters": {}
+    },
+    {
+      "id": "hp_below",
+      "description": "HP below fraction of maximum.",
+      "parameters": {
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        }
+      }
+    },
+    {
+      "id": "hp_above",
+      "description": "HP above fraction of maximum.",
+      "parameters": {
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        }
+      }
+    },
+    {
+      "id": "has_seal_tier",
+      "description": "Owner has a Seal in this tier.",
+      "parameters": {
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 1
+        }
+      }
+    },
+    {
+      "id": "has_seal",
+      "description": "Owner has the specified Seal.",
+      "parameters": {
+        "id": {
+          "type": "string",
+          "default": "rage"
+        }
+      }
+    },
+    {
+      "id": "has_pet",
+      "description": "Another living ally is this species.",
+      "parameters": {
+        "id": {
+          "type": "string",
+          "default": "duck"
+        }
+      }
+    },
+    {
+      "id": "friend_behind",
+      "description": "A living friend is behind owner.",
+      "parameters": {}
+    },
+    {
+      "id": "target_alive",
+      "description": "Event target is alive.",
+      "parameters": {}
+    },
+    {
+      "id": "target_damaged",
+      "description": "Event target has missing HP.",
+      "parameters": {}
+    },
+    {
+      "id": "first_trigger",
+      "description": "This ability has not activated this battle/phase.",
+      "parameters": {}
+    },
+    {
+      "id": "surviving_allies",
+      "description": "At least count other living allies.",
+      "parameters": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
+          "default": 1
+        }
+      }
+    },
+    {
+      "id": "min_stars",
+      "description": "Owner has at least this many stars.",
+      "parameters": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 2
+        }
+      }
+    },
+    {
+      "id": "first_hit",
+      "description": "Owner has not received any hit this battle (including fully blocked).",
+      "parameters": {}
+    },
+    {
+      "id": "same_species",
+      "description": "same species",
+      "parameters": {}
+    },
+    {
+      "id": "species_count",
+      "description": "species count",
+      "parameters": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 3
+        }
+      }
+    },
+    {
+      "id": "full_seals",
+      "description": "full seals",
+      "parameters": {}
+    },
+    {
+      "id": "positive_healing",
+      "description": "positive healing",
+      "parameters": {}
+    },
+    {
+      "id": "team_boon",
+      "description": "team boon",
+      "parameters": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "attack",
+            "health",
+            "healing"
+          ],
+          "default": "healing"
+        }
+      }
+    }
+  ],
+  "targets": [
+    "self",
+    "ally_behind",
+    "ally_front",
+    "enemy_front",
+    "attacker",
+    "event_target",
+    "all_allies",
+    "all_enemies",
+    "splash_original",
+    "splash_next",
+    "behind_position"
+  ]
+}

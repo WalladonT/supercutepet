@@ -1,16 +1,11 @@
 class_name PetCatalog
 extends RefCounted
 
-const PETS = {
-	"hamster": {"name":"Hamster", "atk":3, "hp":5, "ability":"After attacking: gain 1 ATK."},
-	"penguin": {"name":"Penguin", "atk":2, "hp":6, "ability":"Start: friend behind gains 1 ATK / 1 HP."},
-	"bunny": {"name":"Bunny", "atk":4, "hp":3, "ability":"Faint: first surviving friend gains 2 ATK."},
-	"duck": {"name":"Duck", "atk":3, "hp":4, "ability":"Hurt and survive: gain 1 ATK."},
-	"turtle": {"name":"Turtle", "atk":2, "hp":8, "ability":"Block 2 damage from the first hit."},
-	"cat": {"name":"Cat", "atk":4, "hp":4, "ability":"Knock out an enemy: gain 1 ATK / 1 HP."},
-	"raccoon": {"name":"Raccoon", "atk":3, "hp":5, "ability":"Start: gain 1 ATK per equipped item."},
-	"dragon": {"name":"Baby Dragon", "atk":5, "hp":3, "ability":"After attack: splash 1 damage behind target."}
-}
+const Seals = preload("res://scripts/core/seals.gd")
+
+const Repo = preload("res://scripts/data/data_repository.gd")
+static var PETS: Dictionary:
+	get: return Repo.table("pets")
 const ITEMS = {
 	"sword": {"name":"Tiny Sword", "slot":"tool", "icon":"SW", "description":"+2 ATK while equipped."},
 	"wand": {"name":"Magic Wand", "slot":"tool", "icon":"MW", "description":"First attack: +2 damage."},
@@ -23,31 +18,104 @@ const ITEMS = {
 }
 
 static func pet(kind: String, uid: String, tool: String = "", accessory: String = "") -> Dictionary:
-	return {"kind":kind, "uid":uid, "tool":tool, "accessory":accessory}
+	return {"kind":kind, "uid":uid, "tool":tool, "accessory":accessory, "stars":1, "copies":1, "permanent_atk":int(PETS[kind].atk), "permanent_hp":int(PETS[kind].hp), "bonus_atk":0, "bonus_hp":0, "rarity":PETS[kind].rarity, "seals":["", "", ""]}
 
 static func attack(p: Dictionary) -> int:
-	return PETS[p.kind].atk + (2 if p.tool == "sword" else 0)
+	return int(p.get("permanent_atk",PETS[p.kind].atk)) + int(p.get("bonus_atk", 0))
+
+static func health(p: Dictionary) -> int:
+	return int(p.get("permanent_hp",PETS[p.kind].hp)) + int(p.get("bonus_hp", 0))
+
+static func scaled_base(p: Dictionary, stat: String) -> int:
+	return ceili(float(PETS[p.kind][stat]) * float(Repo.balance("star_multipliers")[int(p.get("stars",1))-1]))
+
+static var RARITY_WEIGHTS: Dictionary:
+	get:
+		var result: Dictionary = {}
+		var rows: Array = Repo.doc("shop").get("rarity_weights",[])
+		for i in rows.size(): result[i+1] = rows[i]
+		return result
+const RARITY_COLORS = {"Common":Color("7c8376"), "Rare":Color("547d99"), "Epic":Color("9672a6")}
+
+static func eligible_pets(level: int, rarity: String = "", roster: Dictionary = {}) -> Array:
+	if roster.is_empty(): roster = PETS
+	var eligible: Array = []
+	for kind in roster:
+		var entry: Dictionary = roster[kind]
+		if entry.get("enabled",true) and entry.min_shop_level <= level and entry.weight > 0 and (rarity == "" or entry.rarity == rarity): eligible.append(kind)
+	return eligible
+
+static func roll_pet(rng: RandomNumberGenerator, level: int, roster: Dictionary = {}) -> String:
+	if roster.is_empty(): roster = PETS
+	# Normalize category weights over eligible nonempty pools, then pet appearance weights.
+	var pools: Dictionary = {}
+	var category_total: float = 0.0
+	var weights: Dictionary = RARITY_WEIGHTS[clampi(level, 1, Repo.levels())]
+	for rarity in weights:
+		var candidates: Array = eligible_pets(level, rarity, roster)
+		if weights[rarity] > 0 and not candidates.is_empty():
+			pools[rarity] = candidates
+			category_total += weights[rarity]
+	if pools.is_empty(): return ""
+	var roll: float = rng.randf() * category_total
+	var chosen: Array = []
+	for rarity in pools:
+		chosen = pools[rarity]
+		roll -= weights[rarity]
+		if roll < 0: break
+	var total: float = 0.0
+	for kind in chosen: total += roster[kind].weight
+	roll = rng.randf() * total
+	for kind in chosen:
+		roll -= roster[kind].weight
+		if roll < 0: return kind
+	return chosen.back()
+
+static func merge_progress(p: Dictionary) -> String:
+	var copies: int = int(p.get("copies",1))
+	return "%d completed stars • %d/%d progress • %d equivalent copies" % [star_level(copies),(copies-1)%int(Repo.balance("chaos").copies_per_star),int(Repo.balance("chaos").copies_per_star),copies]
+
+static func star_level(copies: int) -> int:
+	return 1 + int((copies-1)/int(Repo.balance("chaos").copies_per_star))
+
+static func permanent_copy(p: Dictionary) -> Dictionary:
+	var clean := pet(p.kind,str(p.uid))
+	for key in ["copies","stars","permanent_atk","permanent_hp","bonus_atk","bonus_hp","seals","modifiers"]:
+		if p.has(key): clean[key] = p[key].duplicate(true) if p[key] is Array or p[key] is Dictionary else p[key]
+	clean.stars = star_level(int(clean.copies))
+	return clean
 
 static func item_text(id: String) -> String:
 	return "Empty" if id == "" else "[%s] %s" % [ITEMS[id].icon, ITEMS[id].name]
 
-# Front-to-back; all builds use unmodified catalog stats and legal slots.
-const GHOSTS = [
-	{"name":"First Steps", "team":[["duck", "", ""]]},
-	{"name":"Picnic Pals", "team":[["hamster", "", ""], ["bunny", "", ""]]},
-	{"name":"Pond Patrol", "team":[["turtle", "", "shield"], ["duck", "", ""], ["penguin", "", ""]]},
-	{"name":"Cozy Club", "team":[["penguin", "sword", "bell"], ["hamster", "glove", ""], ["cat", "", "shield"]]},
-	{"name":"Pocket Rockets", "team":[["raccoon", "sword", "shield"], ["dragon", "wand", "bell"], ["bunny", "sword", "vest"]]},
-	{"name":"Cuddle Champions", "team":[["turtle", "glove", "vest"], ["raccoon", "sword", "bell"], ["cat", "wand", "shield"]]}
-]
+# Front-to-back entries: kind, tool, accessory, optional stars. Stats use the same rules as player pets.
+static var GHOSTS: Array:
+	get: return Repo.doc("ghosts").get("items",[])
 
-static func ghost(wins: int, round_number: int) -> Dictionary:
+static func ghost(wins: int, round_number: int, shop_level: int = 3) -> Dictionary:
 	var tier: int = mini(wins, GHOSTS.size() - 1)
 	if wins >= 5:
 		tier = 4 + round_number % 2
 	var preset: Dictionary = GHOSTS[tier]
 	var team: Array = []
-	for i in preset.team.size():
+	for i in mini(preset.team.size(), int(Repo.balance("team_size",5))):
 		var entry: Array = preset.team[i]
-		team.append(pet(entry[0], "enemy_%d" % i, entry[1], entry[2]))
-	return {"name":preset.name, "team":team}
+		var kind: String = entry[0]
+		if PETS[kind].min_shop_level > shop_level or not PETS[kind].enabled:
+			var available: Array = eligible_pets(shop_level)
+			kind = available[(tier + i) % available.size()]
+		var unit: Dictionary = pet(kind, "enemy_%d" % i)
+		# Explicit authored Seal loadouts; legacy equipment is never converted.
+		if tier >= 2: unit.seals[0] = Repo.doc("ghosts").seal_loadouts[0][i % Repo.doc("ghosts").seal_loadouts[0].size()]
+		if tier >= 3 and shop_level >= 2: unit.seals[1] = Repo.doc("ghosts").seal_loadouts[1][i % Repo.doc("ghosts").seal_loadouts[1].size()]
+		if tier >= 4 and shop_level >= 3: unit.seals[2] = Repo.doc("ghosts").seal_loadouts[2][i % Repo.doc("ghosts").seal_loadouts[2].size()]
+		if entry.size() > 3 and entry[3] == 2 and Repo.balance("max_star_level",3) >= 2:
+			unit.stars = 2
+			unit.copies = Repo.balance("star_copy_thresholds")[1]
+		if wins >= 8 and i == 0 and Repo.balance("max_star_level",3) >= 3:
+			unit.stars = 3
+			unit.copies = 5
+		unit.permanent_atk = ceili(PETS[kind].atk * pow(1.5,int(unit.stars)-1))
+		unit.permanent_hp = ceili(PETS[kind].hp * pow(1.5,int(unit.stars)-1))
+		team.append(unit)
+	return {"name":preset.name, "team":team, "relics":preset.get("relics",[]).duplicate(), "shop_level":shop_level}

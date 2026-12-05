@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "sprite": {
+      "type": "string",
+      "pattern": "^res://assets/[^.].*\\.png$"
+    },
+    "rarity": {
+      "enum": [
+        "Common",
+        "Rare",
+        "Epic"
+      ]
+    },
+    "min_shop_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "atk": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "hp": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "abilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "minItems": 0,
+      "maxItems": 32
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "description",
+    "enabled",
+    "sprite",
+    "rarity",
+    "min_shop_level",
+    "weight",
+    "atk",
+    "hp",
+    "abilities"
+  ],
+  "additionalProperties": false
+}

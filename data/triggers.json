@@ -1,0 +1,672 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "shop_enter",
+      "name": "Shop Enter",
+      "description": "After initial/next shop offers are ready; each occupied pet.",
+      "timing": "After initial/next shop offers are ready; each occupied pet.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "shop_leave",
+      "name": "Shop Leave",
+      "description": "Immediately before battle snapshot; each occupied pet.",
+      "timing": "Immediately before battle snapshot; each occupied pet.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "pet_purchased",
+      "name": "Pet Purchased",
+      "description": "After successful pet purchase, charged gold and removed offer; resulting pet.",
+      "timing": "After successful pet purchase, charged gold and removed offer; resulting pet.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "pet_sold",
+      "name": "Pet Sold",
+      "description": "After removing pet and crediting refund; sold pet receives event.",
+      "timing": "After removing pet and crediting refund; sold pet receives event.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "pet_merged",
+      "name": "Pet Merged",
+      "description": "After atomic merge; resulting pet.",
+      "timing": "After atomic merge; resulting pet.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "pet_star_up",
+      "name": "Pet Star Up",
+      "description": "After a merge raises stars; resulting pet, after pet_merged.",
+      "timing": "After a merge raises stars; resulting pet, after pet_merged.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "seal_equipped",
+      "name": "Seal Equipped",
+      "description": "After confirmed attachment and payment; wearer.",
+      "timing": "After confirmed attachment and payment; wearer.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target",
+        "seal_id"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "shop_level_up",
+      "name": "Shop Level Up",
+      "description": "After upgraded offers appended; each occupied pet.",
+      "timing": "After upgraded offers appended; each occupied pet.",
+      "phase": "shop",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "subject",
+        "target"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "grant_gold"
+      ]
+    },
+    {
+      "id": "battle_start",
+      "name": "Battle Start",
+      "description": "Before first exchange; player then enemy front to back.",
+      "timing": "Before first exchange; player then enemy front to back.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "repeat_innate",
+        "random_team_boon"
+      ]
+    },
+    {
+      "id": "battle_end",
+      "name": "Battle End",
+      "description": "After outcome decided; each pet, before finish event.",
+      "timing": "After outcome decided; each pet, before finish event.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "result"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "battle_victory",
+      "name": "Battle Victory",
+      "description": "Winning side after battle_end.",
+      "timing": "Winning side after battle_end.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "result"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "battle_defeat",
+      "name": "Battle Defeat",
+      "description": "Losing side after battle_end.",
+      "timing": "Losing side after battle_end.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "result"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "battle_draw",
+      "name": "Battle Draw",
+      "description": "Both sides after battle_end on draw.",
+      "timing": "Both sides after battle_end on draw.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "result"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "before_attack",
+      "name": "Before Attack",
+      "description": "Attacker before both normal powers are captured.",
+      "timing": "Attacker before both normal powers are captured.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "is_attack",
+        "bonus (bonus attacks only)"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_attack",
+      "name": "After Attack",
+      "description": "Committed attack after both primary damage/hurt hooks, even if attacker fell. Before faint resolution.",
+      "timing": "Committed attack after both primary damage/hurt hooks, even if attacker fell. Before faint resolution.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "splash",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_attack_resolved",
+      "name": "After Attack Resolved",
+      "description": "Living attacker after normal exchange faints. Bonus attacks do not dispatch this hook.",
+      "timing": "Living attacker after normal exchange faints. Bonus attacks do not dispatch this hook.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "extra_attack"
+      ]
+    },
+    {
+      "id": "after_ally_attack",
+      "name": "After Ally Attack",
+      "description": "Other living allies after owner after_attack.",
+      "timing": "Other living allies after owner after_attack.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "splash",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "before_receive_attack",
+      "name": "Before Receive Attack",
+      "description": "Target and living ally directly ahead before attack target is locked; supports interception.",
+      "timing": "Target and living ally directly ahead before attack target is locked; supports interception.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack"
+      ],
+      "mutable": true,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "intercept"
+      ]
+    },
+    {
+      "id": "after_receive_attack",
+      "name": "After Receive Attack",
+      "description": "Target after primary hit is resolved, including fully blocked hits.",
+      "timing": "Target after primary hit is resolved, including fully blocked hits.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "boon_heal"
+      ]
+    },
+    {
+      "id": "before_damage",
+      "name": "Before Damage",
+      "description": "Before reduction and HP subtraction; mutable amount/block accumulator.",
+      "timing": "Before reduction and HP subtraction; mutable amount/block accumulator.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack",
+        "amount",
+        "blocked"
+      ],
+      "mutable": true,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "reduce_damage",
+        "prevent_lethal"
+      ]
+    },
+    {
+      "id": "after_damage",
+      "name": "After Damage",
+      "description": "After positive damage; occurs before survivor-only hook.",
+      "timing": "After positive damage; occurs before survivor-only hook.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_survive_damage",
+      "name": "After Survive Damage",
+      "description": "After positive damage if victim still alive.",
+      "timing": "After positive damage if victim still alive.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_deal_damage",
+      "name": "After Deal Damage",
+      "description": "Attacker after positive damage; effective damage excludes block and overkill.",
+      "timing": "Attacker after positive damage; effective damage excludes block and overkill.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "attacker",
+        "is_attack",
+        "effective"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "before_heal",
+      "name": "Before Heal",
+      "description": "Healer before restoring HP; mutable amount.",
+      "timing": "Healer before restoring HP; mutable amount.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "amount",
+        "healer"
+      ],
+      "mutable": true,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "increase_healing"
+      ]
+    },
+    {
+      "id": "after_heal",
+      "name": "After Heal",
+      "description": "Healer after positive HP restoration.",
+      "timing": "Healer after positive HP restoration.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "amount",
+        "healer",
+        "restored"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_ally_heal",
+      "name": "After Ally Heal",
+      "description": "Other living allies of healer after positive restoration.",
+      "timing": "Other living allies of healer after positive restoration.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "amount",
+        "healer",
+        "restored"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "before_faint",
+      "name": "Before Faint",
+      "description": "At queued lethal resolution before final faint; may revive.",
+      "timing": "At queued lethal resolution before final faint; may revive.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "killer",
+        "attacker"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal",
+        "revive"
+      ]
+    },
+    {
+      "id": "on_faint",
+      "name": "On Faint",
+      "description": "Final faint after revival opportunity and enemy KO reactions.",
+      "timing": "Final faint after revival opportunity and enemy KO reactions.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "killer",
+        "attacker"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_ally_faint",
+      "name": "After Ally Faint",
+      "description": "Other living allies after on_faint.",
+      "timing": "Other living allies after on_faint.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "killer",
+        "attacker"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_enemy_faint",
+      "name": "After Enemy Faint",
+      "description": "Opposing living pets before on_faint; killer context available.",
+      "timing": "Opposing living pets before on_faint; killer context available.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "killer",
+        "attacker"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "after_revive",
+      "name": "After Revive",
+      "description": "Revived pet after HP restored; no KO/faint rewards.",
+      "timing": "Revived pet after HP restored; no KO/faint rewards.",
+      "phase": "battle",
+      "context": [
+        "owner (separate argument)",
+        "exchange (host counter)",
+        "target",
+        "killer",
+        "attacker"
+      ],
+      "mutable": false,
+      "effects": [
+        "modify_stat",
+        "deal_damage",
+        "retaliate",
+        "heal"
+      ]
+    },
+    {
+      "id": "quote_cost",
+      "name": "Quote Cost",
+      "description": "Relic hook on event recipient.",
+      "timing": "Before committing event.",
+      "phase": "shop",
+      "context": [
+        "target",
+        "amount",
+        "category"
+      ],
+      "mutable": true,
+      "effects": [
+        "modify_cost"
+      ]
+    },
+    {
+      "id": "before_receive_heal",
+      "name": "Before Receive Heal",
+      "description": "Relic hook on event recipient.",
+      "timing": "Before committing event.",
+      "phase": "battle",
+      "context": [
+        "target",
+        "amount",
+        "category"
+      ],
+      "mutable": true,
+      "effects": [
+        "increase_healing"
+      ]
+    }
+  ]
+}

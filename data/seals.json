@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "description": "After surviving enemy attack damage, gain +1 ATK for this battle.",
+      "icon": "RG",
+      "name": "Rage",
+      "tier": 1,
+      "id": "rage",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "rage_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png"
+    },
+    {
+      "description": "After surviving enemy attack damage, retaliate for 1 damage. Retaliation cannot trigger attack effects.",
+      "icon": "TH",
+      "name": "Thorns",
+      "tier": 1,
+      "id": "thorns",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "thorns_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png"
+    },
+    {
+      "description": "After attacking, heal self by 1 HP.",
+      "icon": "RE",
+      "name": "Recovery",
+      "tier": 1,
+      "id": "recovery",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "recovery_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png"
+    },
+    {
+      "description": "Reduce the first incoming attack damage by 2 each battle.",
+      "icon": "OG",
+      "name": "Opening Guard",
+      "tier": 1,
+      "id": "opening_guard",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "opening_guard_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png"
+    },
+    {
+      "description": "After dealing attack damage, heal self by 25% of effective damage dealt, rounded up. Once per attack.",
+      "icon": "VA",
+      "name": "Vampiric",
+      "tier": 2,
+      "id": "vampiric",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "vampiric_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png"
+    },
+    {
+      "description": "After surviving enemy attack damage, gain +2 ATK for this battle.",
+      "icon": "BE",
+      "name": "Berserker",
+      "tier": 2,
+      "id": "berserker",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "berserker_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png"
+    },
+    {
+      "description": "Increase healing performed by this pet by 1.",
+      "icon": "HA",
+      "name": "Healing Aura",
+      "tier": 2,
+      "id": "healing_aura",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "healing_aura_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png"
+    },
+    {
+      "description": "Once per battle, intercept the first enemy attack targeting the living ally directly behind this pet.",
+      "icon": "GU",
+      "name": "Guardian",
+      "tier": 2,
+      "id": "guardian",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "guardian_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png"
+    },
+    {
+      "description": "Once per battle, after a normal attack resolves, if alive, attack again at 50% ATK, rounded up. Cannot repeat Echo.",
+      "icon": "EC",
+      "name": "Echo",
+      "tier": 3,
+      "id": "echo",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "echo_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png"
+    },
+    {
+      "description": "Once per battle, when fainting, revive at 40% maximum HP, rounded up.",
+      "icon": "RB",
+      "name": "Rebirth",
+      "tier": 3,
+      "id": "rebirth",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "rebirth_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png"
+    },
+    {
+      "description": "After attacking, deal 2 damage to the next living enemy behind the main target.",
+      "icon": "CL",
+      "name": "Chain Lightning",
+      "tier": 3,
+      "id": "chain_lightning",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "chain_lightning_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png"
+    },
+    {
+      "description": "Once per battle, prevent a lethal hit and remain at 1 HP.",
+      "icon": "LS",
+      "name": "Last Stand",
+      "tier": 3,
+      "id": "last_stand",
+      "price": 3,
+      "weight": 1,
+      "enabled": true,
+      "abilities": [
+        "last_stand_ability"
+      ],
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png"
+    }
+  ]
+}

@@ -2,59 +2,93 @@ class_name PetCombat
 extends RefCounted
 
 const Catalog = preload("res://scripts/core/catalog.gd")
-const MAX_EXCHANGES = 100
+const Seals = preload("res://scripts/core/seals.gd")
+const Repo = preload("res://scripts/data/data_repository.gd")
+const Executor = preload("res://scripts/combat/ability_executor.gd")
+var executor = Executor.new()
+var exchange_index: int = 0
+static var MAX_EXCHANGES: int:
+	get: return int(Repo.balance("max_exchanges",100))
 var teams: Array = []
 var events: Array = []
 var pending_deaths: Array = []
+var relic_teams: Array = [[],[]]
+var team_boons: Dictionary = {}
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var game_mode: String = "roguelike"
+var event_sequence: int = 0
+var battle_round: int = 0
 
-func simulate(left: Array, right: Array) -> Dictionary:
+func relic_ids(side: int) -> Array:
+	return relic_teams[side].filter(func(id: String) -> bool: return game_mode in Repo.table("relics").get(id,{}).get("modes",[]))
+
+func simulate(left: Array, right: Array, options: Dictionary = {}) -> Dictionary:
+	event_sequence = 0
+	battle_round = int(options.get("round",0))
+	relic_teams = options.get("relics",[[],[]]).duplicate(true)
+	game_mode = options.get("mode","roguelike")
+	rng.seed = int(options.get("seed",1))
+	team_boons = {}
+	executor = Executor.new()
+	exchange_index = 0
 	teams = [clone_team(left, 0), clone_team(right, 1)]
 	events = []
 	pending_deaths = []
 	emit_event("start", "Meet your rivals!")
 	for side in 2:
-		for i in teams[side].size():
-			var p: Dictionary = teams[side][i]
-			if p.accessory == "bell":
-				buff(p, 1, 1, "Lucky Bell")
-			if p.kind == "raccoon":
-				var count: int = int(p.tool != "") + int(p.accessory != "")
-				if count > 0: buff(p, count, 0, "Packed Pockets")
-			if p.kind == "penguin" and i + 1 < teams[side].size():
-				buff(teams[side][i + 1], 1, 1, "Penguin Pep Talk")
+		for p in teams[side]: dispatch("battle_start",p,{"event_id":"battle_start","phase":"battle","battle_id":str(rng.seed)})
+	if not pending_deaths.is_empty(): resolve_faints()
 	var exchanges: int = 0
-	while not living(0).is_empty() and not living(1).is_empty() and exchanges < MAX_EXCHANGES:
+	while not living(0).is_empty() and not living(1).is_empty() and exchanges < MAX_EXCHANGES and executor.fault == "":
 		exchanges += 1
+		exchange_index = exchanges
 		var a: Dictionary = living(0)[0]
 		var b: Dictionary = living(1)[0]
-		var behind_a: Dictionary = behind(a)
-		var behind_b: Dictionary = behind(b)
+		dispatch("before_attack",a,{"target":b,"is_attack":true})
+		dispatch("before_attack",b,{"target":a,"is_attack":true})
+		if not pending_deaths.is_empty(): resolve_faints()
+		if a.hp <= 0 or b.hp <= 0: continue
+		# Both normal attack powers and targets are committed before either hit.
+		var power_a: int = a.atk
+		var power_b: int = b.atk
+		var target_a: Dictionary = intercept(b,a)
+		var target_b: Dictionary = intercept(a,b)
+		var splash_a: Dictionary = behind(target_a)
+		var splash_b: Dictionary = behind(target_b)
 		a.attacks += 1
 		b.attacks += 1
-		# Snapshot both powers before either damage or any trigger is resolved.
-		var power_a: int = attack_power(a)
-		var power_b: int = attack_power(b)
 		emit_event("attack", "Exchange %d" % exchanges, a.uid, b.uid)
-		var hurt_a: bool = raw_damage(a, power_b, b)
-		var hurt_b: bool = raw_damage(b, power_a, a)
-		emit_event("hit", "%s hits for %d  •  %s hits for %d" % [title(a), power_a, title(b), power_b], a.uid, b.uid)
-		# Fixed order: player hurt, enemy hurt, player after-attack, enemy after-attack.
-		if hurt_a: on_hurt(a, b)
-		if hurt_b: on_hurt(b, a)
-		after_attack(a, behind_a, behind_b)
-		after_attack(b, behind_b, behind_a)
+		events[-1]["simultaneous"] = true
+		var dealt_b: int = raw_damage(target_b, power_b, b, true)
+		var dealt_a: int = raw_damage(target_a, power_a, a, true)
+		emit_event("hit", "%s hits for %d  •  %s hits for %d" % [title(a), dealt_a, title(b), dealt_b], a.uid, b.uid)
+		if dealt_b > 0: on_hurt(target_b, b, true, dealt_b)
+		if dealt_a > 0: on_hurt(target_a, a, true, dealt_a)
+		dispatch("after_receive_attack",target_b,{"attacker":b,"target":target_b,"effective":dealt_b,"is_attack":true})
+		dispatch("after_receive_attack",target_a,{"attacker":a,"target":target_a,"effective":dealt_a,"is_attack":true})
+		after_attack(a, splash_a, dealt_a, target_a)
+		after_attack(b, splash_b, dealt_b, target_b)
 		resolve_faints()
+		echo(a)
+		echo(b)
+
 	var result: String = "draw"
 	if living(0).is_empty() and not living(1).is_empty(): result = "defeat"
 	elif living(1).is_empty() and not living(0).is_empty(): result = "victory"
+	for side in 2:
+		for p in teams[side]:
+			dispatch("battle_end",p,{"result":result})
+			var outcome: String = result if side == 0 or result == "draw" else ("defeat" if result == "victory" else "victory")
+			dispatch("battle_"+outcome,p,{"result":outcome})
 	emit_event("finish", "Exchange limit — draw" if exchanges >= MAX_EXCHANGES else result.capitalize())
 	return {"result":result, "events":events.duplicate(true), "teams":teams.duplicate(true), "exchanges":exchanges}
 
 func clone_team(source: Array, side: int) -> Array:
 	var result: Array = []
-	for original in source:
+	for original in source.slice(0,int(Repo.balance("team_size"))):
+		if original.is_empty(): continue
 		var p: Dictionary = original.duplicate(true)
-		p.merge({"side":side, "atk":Catalog.attack(p), "hp":Catalog.PETS[p.kind].hp, "max_hp":Catalog.PETS[p.kind].hp, "attacks":0, "first_hit":true, "fainted":false})
+		p.merge({"side":side, "atk":Catalog.attack(p), "hp":Catalog.health(p), "max_hp":Catalog.health(p), "attacks":0, "first_hit":true, "fainted":false, "used_guard":false, "used_guardian":false, "used_echo":false, "used_rebirth":false, "used_last_stand":false}, true)
 		result.append(p)
 	return result
 
@@ -69,53 +103,78 @@ func behind(p: Dictionary) -> Dictionary:
 func title(p: Dictionary) -> String:
 	return Catalog.PETS[p.kind].name
 
-func attack_power(p: Dictionary) -> int:
-	var extra: int = 0
-	if p.tool == "wand" and p.attacks == 1: extra = 2
-	if p.tool == "glove" and p.attacks % 2 == 0: extra = 2
-	if extra > 0: emit_event("ability", "%s: %s +2 damage" % [title(p), Catalog.ITEMS[p.tool].name], p.uid)
-	return p.atk + extra
+func intercept(target: Dictionary, attacker: Dictionary = {}) -> Dictionary:
+	var ctx: Dictionary = {"target":target,"attacker":attacker,"is_attack":true}
+	dispatch("before_receive_attack",target,ctx)
+	var line: Array = living(target.side)
+	var index: int = line.find(target)
+	if index>0: dispatch("before_receive_attack",line[index-1],ctx)
+	return ctx.target
 
-func raw_damage(target: Dictionary, amount: int, attacker: Dictionary) -> bool:
-	if target.is_empty() or target.hp <= 0: return false
-	if target.first_hit:
-		target.first_hit = false
-		var blocked: int = (2 if target.kind == "turtle" else 0) + (2 if target.accessory == "shield" else 0)
-		amount = maxi(0, amount - blocked)
-		if blocked > 0: emit_event("ability", "%s blocks %d" % [title(target), blocked], target.uid)
-	target.hp = maxi(0, target.hp - amount)
-	if target.hp == 0:
-		pending_deaths.append({"pet":target, "killer":attacker})
-	return amount > 0
+func raw_damage(target: Dictionary, amount: int, attacker: Dictionary, is_attack: bool = false) -> int:
+	if target.is_empty() or target.hp<=0: return 0
+	var ctx: Dictionary = {"target":target,"attacker":attacker,"is_attack":is_attack,"amount":amount,"blocked":0}
+	dispatch("before_damage",target,ctx)
+	target.first_hit = false
+	if ctx.blocked>0:
+		emit_event("ability","%s blocks %d" % [title(target),ctx.blocked],target.uid)
+		events[-1]["blocked"] = target.uid
+	amount = maxi(0,int(ctx.amount)-int(ctx.blocked))
+	var effective: int = mini(target.hp,amount)
+	target.hp -= effective
+	if target.hp==0: pending_deaths.append({"pet":target,"killer":attacker})
+	return effective
 
 func damage(target: Dictionary, amount: int, attacker: Dictionary) -> void:
-	if raw_damage(target, amount, attacker):
-		emit_event("hit", "%s takes %d extra damage" % [title(target), amount], target.uid)
-		on_hurt(target, attacker)
+	var effective: int = raw_damage(target, amount, attacker)
+	if effective > 0:
+		emit_event("hit", "%s takes %d extra damage" % [title(target), effective], target.uid)
+		on_hurt(target, attacker, false, effective)
 
-func on_hurt(p: Dictionary, attacker: Dictionary) -> void:
-	if p.hp <= 0: return
-	if p.kind == "duck": buff(p, 1, 0, "Brave Quack")
-	if p.accessory == "vest" and attacker.hp > 0:
-		emit_event("ability", "Spiky Vest retaliates", p.uid)
-		# Retaliation is damage too; shields, Duck and Vest apply. HP strictly decreases.
-		damage(attacker, 1, p)
+func on_hurt(p: Dictionary, attacker: Dictionary, is_attack: bool = false, effective: int = 1) -> void:
+	var ctx: Dictionary = {"target":p,"attacker":attacker,"is_attack":is_attack,"effective":effective}
+	dispatch("after_damage",p,ctx)
+	if p.hp>0: dispatch("after_survive_damage",p,ctx)
+	dispatch("after_deal_damage",attacker,ctx)
 
-func after_attack(p: Dictionary, friend: Dictionary, splash: Dictionary) -> void:
-	# An attack already committed still triggers splash/healing if its owner falls.
-	if p.kind == "hamster" and p.hp > 0: buff(p, 1, 0, "Hamster Hustle")
-	if p.kind == "dragon" and not splash.is_empty() and splash.hp > 0:
-		emit_event("ability", "Baby Dragon: tiny flame!", p.uid, splash.uid)
-		damage(splash, 1, p)
-	if p.tool == "spoon" and not friend.is_empty(): heal(friend, 1)
+func after_attack(p: Dictionary, splash: Dictionary, effective: int, target: Dictionary = {}) -> void:
+	var ctx: Dictionary = {"target":target,"splash":splash,"effective":effective,"is_attack":true,"attacker":p}
+	dispatch("after_attack",p,ctx)
+	for ally in living(p.side):
+		if ally.uid != p.uid: dispatch("after_ally_attack",ally,ctx)
 
-func heal(p: Dictionary, amount: int) -> void:
-	if p.hp <= 0: return
-	var restored: int = mini(amount, p.max_hp - p.hp)
-	if restored <= 0: return
+func heal(p: Dictionary, amount: int, healer: Dictionary, reason: String) -> void:
+	if p.hp<=0: return
+	var ctx: Dictionary = {"target":p,"amount":amount,"healer":healer}
+	dispatch("before_heal",healer,ctx)
+	dispatch("before_receive_heal",p,ctx)
+	var restored: int = mini(int(ctx.amount),p.max_hp-p.hp)
+	if restored<=0: return
 	p.hp += restored
-	emit_event("ability", "Wooden Spoon heals %s +%d HP" % [title(p), restored], p.uid)
-	if p.accessory == "hat": buff(p, 1, 0, "Chef Hat")
+	emit_event("ability","%s heals %s +%d HP" % [reason,title(p),restored],healer.uid,p.uid)
+	ctx.restored = restored
+	dispatch("after_heal",healer,ctx)
+	for ally in living(healer.side):
+		if ally.uid != healer.uid: dispatch("after_ally_heal",ally,ctx)
+
+func echo(p: Dictionary) -> void:
+	if p.hp > 0: dispatch("after_attack_resolved",p)
+
+func bonus_attack(p: Dictionary, ratio: float, reason: String) -> void:
+	var enemies: Array = living(1-int(p.side))
+	if p.hp<=0 or enemies.is_empty(): return
+	var target: Dictionary = intercept(enemies[0],p)
+	var splash: Dictionary = behind(target)
+	dispatch("before_attack",p,{"target":target,"is_attack":true,"bonus":true})
+	var power: int = ceili(p.atk*ratio)
+	p.attacks += 1
+	emit_event("attack",reason+": extra basic attack",p.uid,target.uid)
+	var effective: int = raw_damage(target,power,p,true)
+	emit_event("hit",reason+" deals %d damage" % effective,p.uid,target.uid)
+	if effective>0: on_hurt(target,p,true,effective)
+	dispatch("after_receive_attack",target,{"target":target,"attacker":p,"is_attack":true,"effective":effective})
+	after_attack(p,splash,effective,target)
+	resolve_faints()
 
 func buff(p: Dictionary, atk: int, hp: int, reason: String) -> void:
 	p.atk += atk
@@ -124,18 +183,41 @@ func buff(p: Dictionary, atk: int, hp: int, reason: String) -> void:
 	emit_event("ability", "%s: %s (+%d ATK / +%d HP)" % [title(p), reason, atk, hp], p.uid)
 
 func resolve_faints() -> void:
-	for death in pending_deaths:
+	var cursor: int = 0
+	while cursor<pending_deaths.size() and executor.fault == "":
+		var death: Dictionary = pending_deaths[cursor]
+		cursor += 1
 		var p: Dictionary = death.pet
 		var killer: Dictionary = death.killer
-		if p.fainted: continue
+		if p.fainted or p.hp>0: continue
+		var ctx: Dictionary = {"target":p,"killer":killer,"attacker":killer}
+		dispatch("before_faint",p,ctx)
+		if p.hp>0:
+			dispatch("after_revive",p,ctx)
+			continue
 		p.fainted = true
-		if killer.kind == "cat" and killer.hp > 0: buff(killer, 1, 1, "Cat Confidence")
-		if p.kind == "bunny":
-			var friends: Array = living(p.side)
-			if not friends.is_empty(): buff(friends[0], 2, 0, "Bunny Farewell")
-		emit_event("faint", "%s takes a nap" % title(p), p.uid)
+		for enemy in living(1-int(p.side)): dispatch("after_enemy_faint",enemy,ctx)
+		dispatch("on_faint",p,ctx)
+		for ally in living(p.side): dispatch("after_ally_faint",ally,ctx)
+		emit_event("faint","%s takes a nap" % title(p),p.uid)
 	pending_deaths.clear()
-	emit_event("advance", "Next paws forward")
+	emit_event("advance","Next paws forward")
 
 func emit_event(type: String, message: String, actor: String = "", target: String = "") -> void:
 	events.append({"type":type, "message":message, "actor":actor, "target":target, "teams":teams.duplicate(true)})
+
+func dispatch(trigger: String, owner: Dictionary, context: Dictionary = {}) -> void:
+	event_sequence += 1
+	if not context.has("event_id"): context.event_id = "event_%d" % event_sequence
+	context.phase = "battle"
+	context.battle_id = str(rng.seed)
+	context.round = battle_round
+	executor.dispatch(self,trigger,owner,context)
+
+# Presentation records only; never read by simulation or effect resolution.
+func visual_activation(owner: Dictionary, entry: Dictionary, ability: Dictionary) -> void:
+	emit_event("activation",ability.name,str(owner.uid))
+	events[-1]["source"] = entry.source
+	events[-1]["seal_id"] = entry.get("seal_id","")
+	events[-1]["relic_id"] = entry.get("relic_id","")
+	events[-1]["side"] = int(owner.get("side",0))

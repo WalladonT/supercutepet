@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "config_version": 1,
+  "items": [
+    {
+      "id": "lucky_clover",
+      "name": "Lucky Clover",
+      "tier": 1,
+      "description": "First reroll each shop phase is free.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_lucky_clover"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "war_banner",
+      "name": "War Banner",
+      "tier": 1,
+      "description": "All friends start battle with +1 ATK.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_war_banner"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "merchants_coin",
+      "name": "Merchant’s Coin",
+      "tier": 1,
+      "description": "Selling a pet grants +1 extra gold.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_merchants_coin"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "tiny_shield_totem",
+      "name": "Tiny Shield Totem",
+      "tier": 1,
+      "description": "Each friend blocks 1 damage from its first incoming attack.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_tiny_shield_totem"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "seal_coupon",
+      "name": "Seal Coupon",
+      "tier": 1,
+      "description": "First successful Seal purchase each shop phase costs 1 less.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_seal_coupon"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "training_book",
+      "name": "Training Book",
+      "tier": 1,
+      "description": "Each purchased pet gains +1 permanent HP before merging.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_1_gray.png",
+      "abilities": [
+        "relic_training_book"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "healing_fountain",
+      "name": "Healing Fountain",
+      "tier": 2,
+      "description": "Each friend’s first effective heal gains +2 healing.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_healing_fountain"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "star_collector",
+      "name": "Star Collector",
+      "tier": 2,
+      "description": "Each star upgrade grants +2 gold.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_star_collector"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "family_bond",
+      "name": "Family Bond",
+      "tier": 2,
+      "description": "Friends with a matching species teammate start with +2 ATK.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_family_bond"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "seal_mastery",
+      "name": "Seal Mastery",
+      "tier": 2,
+      "description": "First successful Seal purchase each shop phase is free.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_seal_mastery"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "lasting_friendship",
+      "name": "Lasting Friendship",
+      "tier": 2,
+      "description": "When a friend faints, the next living friend behind gains +2 ATK.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_lasting_friendship"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "rainbow_blessing",
+      "name": "Rainbow Blessing",
+      "tier": 2,
+      "description": "With three different species, all friends start with +1 ATK and HP.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_2_blue.png",
+      "abilities": [
+        "relic_rainbow_blessing"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "echo_clock",
+      "name": "Echo Clock",
+      "tier": 3,
+      "description": "Repeat eligible innate battle-start abilities once.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_echo_clock"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "golden_ticket",
+      "name": "Golden Ticket",
+      "tier": 3,
+      "description": "First successful pet purchase each shop phase is free.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_golden_ticket"
+      ],
+      "modes": [
+        "roguelike"
+      ],
+      "tags": []
+    },
+    {
+      "id": "double_strike_banner",
+      "name": "Double Strike Banner",
+      "tier": 3,
+      "description": "Each friend makes one extra basic attack at 50% ATK, rounded up.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_double_strike_banner"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "guardian_angel",
+      "name": "Guardian Angel",
+      "tier": 3,
+      "description": "Once per team per battle, survive an otherwise lethal attack at 1 HP.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_guardian_angel"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "seal_resonance",
+      "name": "Seal Resonance",
+      "tier": 3,
+      "description": "Friends with all three Seals start with +3 ATK and HP.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_seal_resonance"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    },
+    {
+      "id": "chaos_crown",
+      "name": "Chaos Crown",
+      "tier": 3,
+      "description": "Roll once for the team: +3 ATK, +3 HP, or heal 3 after each friend’s first received attack.",
+      "enabled": true,
+      "weight": 1,
+      "icon_path": "res://assets/seals/seal_tier_3_gold.png",
+      "abilities": [
+        "relic_chaos_crown",
+        "relic_chaos_recovery"
+      ],
+      "modes": [
+        "roguelike",
+        "arena"
+      ],
+      "tags": []
+    }
+  ]
+}

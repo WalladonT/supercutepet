@@ -4,3 +4,11 @@
 .godot-mcp/config.json
 .godot-mcp/addon-backups/
 .godot-mcp/upgrade-backups/
+
+.qa/
+
+data/.work/
+data/.backups/
+data/.write-lock
+data/*.tmp
+**/__pycache__/

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "atk": 3,
+      "hp": 5,
+      "min_shop_level": 1,
+      "name": "Hamster",
+      "rarity": "Common",
+      "weight": 1,
+      "id": "hamster",
+      "description": "After attacking: gain 1 ATK.",
+      "sprite": "res://assets/pets/hamster.png",
+      "abilities": [
+        "hamster_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 2,
+      "hp": 6,
+      "min_shop_level": 1,
+      "name": "Penguin",
+      "rarity": "Common",
+      "weight": 1,
+      "id": "penguin",
+      "description": "Start: friend behind gains 1 ATK / 1 HP.",
+      "sprite": "res://assets/pets/penguin.png",
+      "abilities": [
+        "penguin_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 4,
+      "hp": 3,
+      "min_shop_level": 1,
+      "name": "Bunny",
+      "rarity": "Common",
+      "weight": 1,
+      "id": "bunny",
+      "description": "Faint: first surviving friend gains 2 ATK.",
+      "sprite": "res://assets/pets/bunny.png",
+      "abilities": [
+        "bunny_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 3,
+      "hp": 4,
+      "min_shop_level": 1,
+      "name": "Duck",
+      "rarity": "Common",
+      "weight": 1,
+      "id": "duck",
+      "description": "Hurt and survive: gain 1 ATK.",
+      "sprite": "res://assets/pets/duck.png",
+      "abilities": [
+        "duck_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 2,
+      "hp": 8,
+      "min_shop_level": 3,
+      "name": "Turtle",
+      "rarity": "Epic",
+      "weight": 1,
+      "id": "turtle",
+      "description": "Block 2 damage from the first hit.",
+      "sprite": "res://assets/pets/turtle.png",
+      "abilities": [
+        "turtle_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 4,
+      "hp": 4,
+      "min_shop_level": 2,
+      "name": "Cat",
+      "rarity": "Rare",
+      "weight": 1,
+      "id": "cat",
+      "description": "Knock out an enemy: gain 1 ATK / 1 HP.",
+      "sprite": "res://assets/pets/cat.png",
+      "abilities": [
+        "cat_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 3,
+      "hp": 5,
+      "min_shop_level": 2,
+      "name": "Raccoon",
+      "rarity": "Rare",
+      "weight": 1,
+      "id": "raccoon",
+      "description": "Start: gain 1 ATK per equipped Seal.",
+      "sprite": "res://assets/pets/raccoon.png",
+      "abilities": [
+        "raccoon_ability"
+      ],
+      "enabled": true
+    },
+    {
+      "atk": 5,
+      "hp": 3,
+      "min_shop_level": 3,
+      "name": "Baby Dragon",
+      "rarity": "Epic",
+      "weight": 1,
+      "id": "dragon",
+      "description": "After attack: splash 1 damage behind target.",
+      "sprite": "res://assets/pets/dragon.png",
+      "abilities": [
+        "dragon_ability"
+      ],
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+extends RefCounted
+# These are implemented dispatch sites, not editable aliases. Metadata lives in data/triggers.json.
+const IDS = ["quote_cost", "before_receive_heal", "shop_enter", "shop_leave", "pet_purchased", "pet_sold", "pet_merged", "pet_star_up", "seal_equipped", "shop_level_up", "battle_start", "battle_end", "battle_victory", "battle_defeat", "battle_draw", "before_attack", "after_attack", "after_attack_resolved", "after_ally_attack", "before_receive_attack", "after_receive_attack", "before_damage", "after_damage", "after_survive_damage", "after_deal_damage", "before_heal", "after_heal", "after_ally_heal", "before_faint", "on_faint", "after_ally_faint", "after_enemy_faint", "after_revive"]

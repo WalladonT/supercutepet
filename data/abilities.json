@@ -1,0 +1,1161 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "hamster_ability",
+      "name": "Hamster Hustle",
+      "description": "After attacking: gain 1 ATK.",
+      "enabled": true,
+      "trigger": "after_attack",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "penguin_ability",
+      "name": "Penguin Pep Talk",
+      "description": "Start: friend behind gains 1 ATK / 1 HP.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "ally_behind",
+          "parameters": {
+            "attack": 1,
+            "health": 1,
+            "scale": "fixed",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0,
+      "repeatable": true
+    },
+    {
+      "id": "bunny_ability",
+      "name": "Bunny Farewell",
+      "description": "Faint: first surviving friend gains 2 ATK.",
+      "enabled": true,
+      "trigger": "on_faint",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "ally_front",
+          "parameters": {
+            "attack": 2,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "duck_ability",
+      "name": "Brave Quack",
+      "description": "Hurt and survive: gain 1 ATK.",
+      "enabled": true,
+      "trigger": "after_survive_damage",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "turtle_ability",
+      "name": "Shell Guard",
+      "description": "Block 2 damage from the first hit.",
+      "enabled": true,
+      "trigger": "before_damage",
+      "conditions": [
+        {
+          "type": "first_hit",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "reduce_damage",
+          "target": "self",
+          "parameters": {
+            "amount": 2
+          },
+          "scaling": {
+            "amount": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "cat_ability",
+      "name": "Cat Confidence",
+      "description": "Knock out an enemy: gain 1 ATK / 1 HP.",
+      "enabled": true,
+      "trigger": "after_enemy_faint",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        },
+        {
+          "type": "is_killer",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 1,
+            "scale": "fixed",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "raccoon_ability",
+      "name": "Packed Pockets",
+      "description": "Start: gain 1 ATK per equipped Seal.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 0,
+            "scale": "seal_count",
+            "duration": "battle"
+          },
+          "scaling": {
+            "attack": {
+              "mode": "multiply"
+            },
+            "health": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0,
+      "repeatable": true
+    },
+    {
+      "id": "dragon_ability",
+      "name": "Tiny Flame",
+      "description": "After attack: splash 1 damage behind target.",
+      "enabled": true,
+      "trigger": "after_attack",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "deal_damage",
+          "target": "splash_original",
+          "parameters": {
+            "amount": 1
+          },
+          "scaling": {
+            "amount": {
+              "mode": "multiply"
+            }
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "rage_ability",
+      "name": "Rage",
+      "description": "After surviving enemy attack damage, gain +1 ATK for this battle.",
+      "enabled": true,
+      "trigger": "after_survive_damage",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        },
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        },
+        {
+          "type": "attacker_enemy",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 10
+    },
+    {
+      "id": "thorns_ability",
+      "name": "Thorns",
+      "description": "After surviving enemy attack damage, retaliate for 1 damage. Retaliation cannot trigger attack effects.",
+      "enabled": true,
+      "trigger": "after_survive_damage",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        },
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        },
+        {
+          "type": "attacker_enemy",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "retaliate",
+          "target": "attacker",
+          "parameters": {
+            "amount": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 30
+    },
+    {
+      "id": "recovery_ability",
+      "name": "Recovery",
+      "description": "After attacking, heal self by 1 HP.",
+      "enabled": true,
+      "trigger": "after_attack",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "heal",
+          "target": "self",
+          "parameters": {
+            "amount": 1,
+            "damage_ratio": 0
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 20
+    },
+    {
+      "id": "opening_guard_ability",
+      "name": "Opening Guard",
+      "description": "Reduce the first incoming attack damage by 2 each battle.",
+      "enabled": true,
+      "trigger": "before_damage",
+      "conditions": [
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        },
+        {
+          "type": "attacker_enemy",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "reduce_damage",
+          "target": "self",
+          "parameters": {
+            "amount": 2
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 10
+    },
+    {
+      "id": "vampiric_ability",
+      "name": "Vampiric",
+      "description": "After dealing attack damage, heal self by 25% of effective damage dealt, rounded up. Once per attack.",
+      "enabled": true,
+      "trigger": "after_attack",
+      "conditions": [
+        {
+          "type": "positive_damage",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "heal",
+          "target": "self",
+          "parameters": {
+            "amount": 0,
+            "damage_ratio": 0.25
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 30
+    },
+    {
+      "id": "berserker_ability",
+      "name": "Berserker",
+      "description": "After surviving enemy attack damage, gain +2 ATK for this battle.",
+      "enabled": true,
+      "trigger": "after_survive_damage",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        },
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        },
+        {
+          "type": "attacker_enemy",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 2,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 20
+    },
+    {
+      "id": "healing_aura_ability",
+      "name": "Healing Aura",
+      "description": "Increase healing performed by this pet by 1.",
+      "enabled": true,
+      "trigger": "before_heal",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "increase_healing",
+          "target": "self",
+          "parameters": {
+            "amount": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "guardian_ability",
+      "name": "Guardian",
+      "description": "Once per battle, intercept the first enemy attack targeting the living ally directly behind this pet.",
+      "enabled": true,
+      "trigger": "before_receive_attack",
+      "conditions": [
+        {
+          "type": "target_behind",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "intercept",
+          "target": "self",
+          "parameters": {}
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "echo_ability",
+      "name": "Echo",
+      "description": "Once per battle, after a normal attack resolves, if alive, attack again at 50% ATK, rounded up. Cannot repeat Echo.",
+      "enabled": true,
+      "trigger": "after_attack_resolved",
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "extra_attack",
+          "target": "enemy_front",
+          "parameters": {
+            "ratio": 0.5
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "rebirth_ability",
+      "name": "Rebirth",
+      "description": "Once per battle, when fainting, revive at 40% maximum HP, rounded up.",
+      "enabled": true,
+      "trigger": "before_faint",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "revive",
+          "target": "self",
+          "parameters": {
+            "ratio": 0.4
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 0
+    },
+    {
+      "id": "chain_lightning_ability",
+      "name": "Chain Lightning",
+      "description": "After attacking, deal 2 damage to the next living enemy behind the main target.",
+      "enabled": true,
+      "trigger": "after_attack",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "deal_damage",
+          "target": "splash_next",
+          "parameters": {
+            "amount": 2
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "priority": 10
+    },
+    {
+      "id": "last_stand_ability",
+      "name": "Last Stand",
+      "description": "Once per battle, prevent a lethal hit and remain at 1 HP.",
+      "enabled": true,
+      "trigger": "before_damage",
+      "conditions": [
+        {
+          "type": "lethal_damage",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "prevent_lethal",
+          "target": "self",
+          "parameters": {
+            "remaining_hp": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "priority": 100
+    },
+    {
+      "id": "relic_lucky_clover",
+      "name": "Lucky Clover",
+      "description": "First reroll each shop phase is free.",
+      "enabled": true,
+      "trigger": "quote_cost",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_cost",
+          "target": "self",
+          "parameters": {
+            "category": "reroll",
+            "amount": 0,
+            "free": true
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_war_banner",
+      "name": "War Banner",
+      "description": "All friends start battle with +1 ATK.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_merchants_coin",
+      "name": "Merchant’s Coin",
+      "description": "Selling a pet grants +1 extra gold.",
+      "enabled": true,
+      "trigger": "pet_sold",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "grant_gold",
+          "target": "self",
+          "parameters": {
+            "amount": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_tiny_shield_totem",
+      "name": "Tiny Shield Totem",
+      "description": "Each friend blocks 1 damage from its first incoming attack.",
+      "enabled": true,
+      "trigger": "before_damage",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "reduce_damage",
+          "target": "self",
+          "parameters": {
+            "amount": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_seal_coupon",
+      "name": "Seal Coupon",
+      "description": "First successful Seal purchase each shop phase costs 1 less.",
+      "enabled": true,
+      "trigger": "quote_cost",
+      "priority": -10,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_cost",
+          "target": "self",
+          "parameters": {
+            "category": "seal",
+            "amount": 1,
+            "free": false
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_training_book",
+      "name": "Training Book",
+      "description": "Each purchased pet gains +1 permanent HP before merging.",
+      "enabled": true,
+      "trigger": "pet_purchased",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 0,
+            "health": 1,
+            "scale": "fixed",
+            "duration": "permanent"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_healing_fountain",
+      "name": "Healing Fountain",
+      "description": "Each friend’s first effective heal gains +2 healing.",
+      "enabled": true,
+      "trigger": "before_receive_heal",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "target_damaged",
+          "parameters": {}
+        },
+        {
+          "type": "positive_healing",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "increase_healing",
+          "target": "self",
+          "parameters": {
+            "amount": 2
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_star_collector",
+      "name": "Star Collector",
+      "description": "Each star upgrade grants +2 gold.",
+      "enabled": true,
+      "trigger": "pet_star_up",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "grant_gold",
+          "target": "self",
+          "parameters": {
+            "amount": 2
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_family_bond",
+      "name": "Family Bond",
+      "description": "Friends with a matching species teammate start with +2 ATK.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "same_species",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 2,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_seal_mastery",
+      "name": "Seal Mastery",
+      "description": "First successful Seal purchase each shop phase is free.",
+      "enabled": true,
+      "trigger": "quote_cost",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_cost",
+          "target": "self",
+          "parameters": {
+            "category": "seal",
+            "amount": 0,
+            "free": true
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_lasting_friendship",
+      "name": "Lasting Friendship",
+      "description": "When a friend faints, the next living friend behind gains +2 ATK.",
+      "enabled": true,
+      "trigger": "on_faint",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "behind_position",
+          "parameters": {
+            "attack": 2,
+            "health": 0,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_rainbow_blessing",
+      "name": "Rainbow Blessing",
+      "description": "With three different species, all friends start with +1 ATK and HP.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "species_count",
+          "parameters": {
+            "count": 3
+          }
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 1,
+            "health": 1,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_echo_clock",
+      "name": "Echo Clock",
+      "description": "Repeat eligible innate battle-start abilities once.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": 100,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "repeat_innate",
+          "target": "self",
+          "parameters": {}
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_golden_ticket",
+      "name": "Golden Ticket",
+      "description": "First successful pet purchase each shop phase is free.",
+      "enabled": true,
+      "trigger": "quote_cost",
+      "priority": 0,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "modify_cost",
+          "target": "self",
+          "parameters": {
+            "category": "pet",
+            "amount": 0,
+            "free": true
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_double_strike_banner",
+      "name": "Double Strike Banner",
+      "description": "Each friend makes one extra basic attack at 50% ATK, rounded up.",
+      "enabled": true,
+      "trigger": "after_attack_resolved",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "extra_attack",
+          "target": "enemy_front",
+          "parameters": {
+            "ratio": 0.5
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_guardian_angel",
+      "name": "Guardian Angel",
+      "description": "Once per team per battle, survive an otherwise lethal attack at 1 HP.",
+      "enabled": true,
+      "trigger": "before_damage",
+      "priority": 1000,
+      "conditions": [
+        {
+          "type": "attack_damage",
+          "parameters": {}
+        },
+        {
+          "type": "lethal_damage",
+          "parameters": {}
+        },
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "prevent_lethal",
+          "target": "self",
+          "parameters": {
+            "remaining_hp": 1
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_seal_resonance",
+      "name": "Seal Resonance",
+      "description": "Friends with all three Seals start with +3 ATK and HP.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "full_seals",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "modify_stat",
+          "target": "self",
+          "parameters": {
+            "attack": 3,
+            "health": 3,
+            "scale": "fixed",
+            "duration": "battle"
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": null,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    },
+    {
+      "id": "relic_chaos_crown",
+      "name": "Chaos Crown",
+      "description": "Roll once for the team: +3 ATK, +3 HP, or heal 3 after each friend’s first received attack.",
+      "enabled": true,
+      "trigger": "battle_start",
+      "priority": -100,
+      "conditions": [],
+      "effects": [
+        {
+          "type": "random_team_boon",
+          "target": "self",
+          "parameters": {
+            "attack": 3,
+            "health": 3,
+            "healing": 3
+          }
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "team",
+      "repeatable": false
+    },
+    {
+      "id": "relic_chaos_recovery",
+      "name": "Chaos recovery",
+      "description": "Heal after the first incoming attack when the team boon is healing.",
+      "enabled": true,
+      "trigger": "after_receive_attack",
+      "priority": 0,
+      "conditions": [
+        {
+          "type": "team_boon",
+          "parameters": {
+            "value": "healing"
+          }
+        },
+        {
+          "type": "alive",
+          "parameters": {}
+        }
+      ],
+      "effects": [
+        {
+          "type": "boon_heal",
+          "target": "self",
+          "parameters": {}
+        }
+      ],
+      "limits": {
+        "times_per_battle": 1,
+        "times_per_exchange": null
+      },
+      "relic_scope": "pet",
+      "repeatable": false
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "upgrade_base_costs": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "minItems": 0,
+      "maxItems": 19
+    },
+    "upgrade_discount_per_round": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "minimum_upgrade_cost": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "offer_counts": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "category_weights": {
+      "type": "object",
+      "properties": {
+        "pet": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "seal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "pet",
+        "seal"
+      ],
+      "additionalProperties": false
+    },
+    "rarity_weights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Common": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "Rare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "Epic": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "Common",
+          "Rare",
+          "Epic"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "seal_tier_weights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "1": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "3": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "1",
+          "2",
+          "3"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
+    }
+  },
+  "required": [
+    "schema_version",
+    "upgrade_base_costs",
+    "upgrade_discount_per_round",
+    "minimum_upgrade_cost",
+    "offer_counts",
+    "category_weights",
+    "rarity_weights",
+    "seal_tier_weights"
+  ],
+  "additionalProperties": false
+}

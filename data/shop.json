@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "upgrade_base_costs": [
+    4,
+    6,
+    8,
+    10
+  ],
+  "upgrade_discount_per_round": 2,
+  "minimum_upgrade_cost": 0,
+  "offer_counts": [
+    3,
+    4,
+    4,
+    5,
+    5
+  ],
+  "category_weights": {
+    "pet": 65,
+    "seal": 35
+  },
+  "rarity_weights": [
+    {
+      "Common": 100,
+      "Rare": 0,
+      "Epic": 0
+    },
+    {
+      "Common": 70,
+      "Rare": 30,
+      "Epic": 0
+    },
+    {
+      "Common": 50,
+      "Rare": 48,
+      "Epic": 2
+    },
+    {
+      "Common": 35,
+      "Rare": 50,
+      "Epic": 15
+    },
+    {
+      "Common": 10,
+      "Rare": 50,
+      "Epic": 40
+    }
+  ],
+  "seal_tier_weights": [
+    {
+      "1": 100,
+      "2": 0,
+      "3": 0
+    },
+    {
+      "1": 65,
+      "2": 35,
+      "3": 0
+    },
+    {
+      "1": 50,
+      "2": 48,
+      "3": 2
+    },
+    {
+      "1": 35,
+      "2": 50,
+      "3": 15
+    },
+    {
+      "1": 10,
+      "2": 50,
+      "3": 40
+    }
+  ]
+}

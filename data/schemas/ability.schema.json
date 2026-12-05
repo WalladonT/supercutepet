@@ -1,0 +1,177 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "trigger": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -1000,
+      "maximum": 1000
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "parameters": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "parameters"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 20
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "scaling": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "multiply",
+                    "custom"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "properties": {
+                    "1": {
+                      "type": "number"
+                    },
+                    "2": {
+                      "type": "number"
+                    },
+                    "3": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "1",
+                    "2",
+                    "3"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "mode"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "type",
+          "target",
+          "parameters"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "times_per_battle": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "times_per_exchange": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "times_per_battle",
+        "times_per_exchange"
+      ],
+      "additionalProperties": false
+    },
+    "relic_scope": {
+      "type": "string",
+      "enum": [
+        "pet",
+        "team"
+      ]
+    },
+    "repeatable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "description",
+    "enabled",
+    "trigger",
+    "priority",
+    "conditions",
+    "effects",
+    "limits"
+  ],
+  "additionalProperties": false
+}
