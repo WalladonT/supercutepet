@@ -46,7 +46,7 @@ func _ready() -> void:
 func box(color: Color, radius: int = 22, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	return preload("res://scripts/ui/ui_style.gd").box(color,radius,border)
 
-func clear_screen() -> void:
+func clear_screen(backdrop: String = "market", veil: float = 0.8) -> void:
 	playback_id += 1
 	if is_instance_valid(screen):
 		remove_child(screen)
@@ -57,12 +57,20 @@ func clear_screen() -> void:
 	screen = Control.new()
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
-	var bg: ColorRect = ColorRect.new()
-	bg.color = Color("faf3e9")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(bg)
-	panel(Rect2(48, 90, 1180, 1), Color("e9dfda"), 0)
+	var backdrop_image := TextureRect.new()
+	backdrop_image.name = "PastelBackground"
+	backdrop_image.texture = load("res://assets/ui/pastel/"+backdrop+".png")
+	backdrop_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	backdrop_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(backdrop_image)
+	var wash := ColorRect.new()
+	wash.color = Color(1.0,0.975,0.94,veil)
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(wash)
+	panel(Rect2(28,20,1224,70),Color(1.0,0.98,0.95,0.94),24)
 	label("SUPER CUTE PET", Rect2(48, 33, 400, 28), 21)
 	feedback = Feedback.new()
 	screen.add_child(feedback)
@@ -179,7 +187,7 @@ func start_run() -> void:
 
 func art(id: String, rect: Rect2) -> TextureRect:
 	var image := TextureRect.new()
-	image.texture = load("res://assets/ui/"+id+".png")
+	image.texture = load("res://assets/ui/pastel/"+id+".tres")
 	if id in ["shop","battle"]:
 		var cutout := ShaderMaterial.new()
 		cutout.shader = preload("res://assets/ui/art_cutout.gdshader")
@@ -202,14 +210,17 @@ func round_action(title: String, at: Vector2, glyph: String, action: Callable, d
 	control.disabled = disabled
 	control.tooltip_text = title
 	control.set_meta("action_label",title)
-	if image != "": control.artwork = load("res://assets/ui/"+image+".png")
+	if image != "": control.artwork = load("res://assets/ui/pastel/"+image+".tres")
 	control.pressed.connect(func(): music.cue("click"))
 	control.pressed.connect(action)
 	screen.add_child(control)
 	return control
 
 func hud() -> void:
-	label("BATTLES %d" % run.battles,Rect2(580,40,130,35),19)
+	var round_badge := art("round",Rect2(505,24,105,53))
+	round_badge.mouse_filter = Control.MOUSE_FILTER_PASS
+	round_badge.tooltip_text = "Completed battles: %d" % run.battles
+	label(str(run.battles+1 if run.phase=="shop" else maxi(1,run.battles)),Rect2(622,40,70,35),21)
 	art("trophy",Rect2(735,29,42,42))
 	label("%d / %d" % [run.wins,Repo.balance("required_wins")],Rect2(787,40,120,35),21)
 	art("heart",Rect2(922,29,42,42))
@@ -222,9 +233,13 @@ func show_shop() -> void:
 		show_rewards()
 		return
 	music.play_track("shop")
-	clear_screen()
+	clear_screen("market",0.12)
+	panel(Rect2(28,177,1224,136),Color(1.0,0.98,0.95,0.91),24)
+	panel(Rect2(28,321,1224,242),Color(1.0,0.98,0.95,0.88),28)
+	panel(Rect2(48,564,660,90),Color(1.0,0.98,0.95,0.94),22)
+	panel(Rect2(257,105,995,62),Color(1.0,0.98,0.95,0.94),22)
 	hud()
-	art("shop",Rect2(48,103,188,63))
+	art("shop",Rect2(48,97,170,85))
 	shop_controls()
 	var reroll_cost: int = run.cost_quote("reroll",int(Repo.balance("reroll_cost"))).amount
 	round_action("Reroll · %d gold" % reroll_cost,Vector2(1168,105),"",func():
@@ -477,12 +492,12 @@ func begin_battle() -> void:
 	# Commit the result before playback: reopening cannot duplicate or evade a loss.
 	run.apply_result(battle.result)
 	save()
-	clear_screen()
+	clear_screen("arena",0.06)
 	hud()
 	label("The cuddle clash", Rect2(49, 105, 500, 43), 32)
 	label("YOUR CREW", Rect2(60, 190, 460, 30), 16, MUTED, true)
 	label(ghost.name.to_upper(), Rect2(760, 190, 460, 30), 16, MUTED, true)
-	panel(Rect2(47, 270, 1183, 166), Color("f0f1e6"), 70)
+	panel(Rect2(47, 270, 1183, 166), Color(1.0,0.98,0.95,0.55), 70)
 	label("VS", Rect2(595, 307, 90, 55), 32, Color("a293a9"), true)
 	label("FRONT →       ← FRONT", Rect2(455, 235, 370, 25), 13, MUTED, true)
 	for side in 2:
