@@ -1,0 +1,182 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/editable_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="6"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(0.729,0.863,0.784,1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[node name="RunResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackgroundWash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1,0.975,0.94,0.8)
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="ShowFinalRecordLabel1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 115.0
+offset_right = 1180.0
+offset_bottom = 180.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "A wonderful adventure"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="ShowFinalRecordLabel2" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 195.0
+offset_right = 1180.0
+offset_bottom = 235.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "10 victories · 12 battles"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="ShowFinalRecordLabel3" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 493.0
+offset_right = 1180.0
+offset_bottom = 528.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Strongest: Hamster · 3★ · 12 ATK / 16 HP"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="ShowFinalRecordLabel4" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 540.0
+offset_right = 1180.0
+offset_bottom = 580.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Snapshot: sample"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="FinalRosterDetails1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 595.0
+offset_right = 340.0
+offset_bottom = 637.0
+text = "Final roster details"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="PlayAgain1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 949.0
+offset_top = 640.0
+offset_right = 1228.0
+offset_bottom = 690.0
+text = "Play again"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Style1")
+
+[node name="MenuButton" parent="." instance=ExtResource("7")]
+metadata/binding = true
+offset_left = 875.0
+offset_top = 641.0
+offset_right = 923.0
+offset_bottom = 689.0
+glyph = "‹"
+
+[node name="Relics" type="HBoxContainer" parent="."]
+offset_left = 50
+offset_top = 665
+offset_right = 290
+offset_bottom = 697
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RelicCollection" parent="." instance=ExtResource("7")]
+offset_left = 310
+offset_top = 656
+offset_right = 358
+offset_bottom = 704
+glyph = "6"
+metadata/binding = true
+
+[node name="FinalPet1" parent="." instance=ExtResource("8")]
+position = Vector2(1130,365)
+
+[node name="FinalPet2" parent="." instance=ExtResource("8")]
+position = Vector2(892,365)
+
+[node name="FinalPet3" parent="." instance=ExtResource("8")]
+position = Vector2(654,365)
+
+[node name="FinalPet4" parent="." instance=ExtResource("8")]
+position = Vector2(416,365)
+
+[node name="FinalPet5" parent="." instance=ExtResource("8")]
+position = Vector2(178,365)
+
+[node name="PreviewRelic1" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic2" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic3" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)

@@ -1,6 +1,6 @@
 extends SceneTree
 const Info = preload("res://scripts/ui/hover_info.gd")
-const Star = preload("res://scripts/ui/star_progress.gd")
+const Star = preload("res://scenes/components/star_indicator.tscn")
 var game: Control
 var checks: int = 0
 var failures: int = 0
@@ -35,7 +35,7 @@ func test() -> void:
 	for i in 5:
 		game.run.team[i] = game.Catalog.pet(kinds[i],"polish_%d" % i)
 		game.run.team[i].stars = [1,1,2,2,3][i]
-		game.run.team[i].copies = [1,2,3,5,6][i]
+		game.run.team[i].copies = [1,2,3,4,5][i]
 	game.run.team[1].seals = ["rage","",""]
 	game.run.team[2].seals = ["recovery","vampiric",""]
 	game.run.team[3].seals = ["opening_guard","guardian","last_stand"]
@@ -51,12 +51,12 @@ func test() -> void:
 		check(actor.seal_widget.get_child_count() == 3,"three sockets %d" % i)
 		for j in 3:
 			check(actor.seal_widget.get_child(j).seal_id == game.run.team[i].seals[j],"correct socket contents")
-	var s := Star.new()
+	var s := Star.instantiate()
 	var p: Dictionary = game.Catalog.pet("duck","p")
 	p.stars = 2
 	p.copies = 4
 	s.setup(p)
-	check(s.partial and "1/3 extra" in s.tooltip_text,"first extra two-star copy shows progress")
+	check(s.partial and "1/2 progress" in s.tooltip_text,"first extra two-star copy shows progress")
 	s.free()
 	for child in game.screen.get_children():
 		if child is Label:

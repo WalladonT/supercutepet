@@ -93,3 +93,7 @@ Both new JSON documents participate in validation, atomic save, revision checks,
 ## Chaos Run settings
 
 See [Chaos Run](../../CHAOS_RUN.md) for the new Global Balance controls, battle-count Relic distributions, unlimited-star previews and save migration rules. These supersede the earlier fixed three-star and five-Relic progression.
+
+## Local Pet Marketplace
+
+Global Balance includes marketplace enablement, ordered victory milestones, offer and transaction limits, price bounds/default, and previous-run self-purchase. Maximum gold capacity is shown alongside these controls. Validation requires unique ascending positive milestones below the run limit and integer prices within capacity. Registration fee and increment are fixed at 0 and 1; reroll, resale, expiration, cross-tier/current-run purchase remain unsupported and must stay false. Free opponent pet reward settings were removed; opponent Relic spoils settings remain. Listing and transaction management is only in the debug in-game Marketplace History screen, never this editor.

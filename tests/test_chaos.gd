@@ -46,13 +46,11 @@ func _initialize() -> void:
  check(r.start_battle(snapshot),"valid snapshot starts battle")
  r.apply_result("defeat")
  check(r.battles==1 and r.hearts==2 and r.rewards[0].type=="spoils","survivable loss yields spoils")
- var pet_choice: Dictionary={}
- for entry in r.rewards[0].choices:
-  if entry.type=="pet": pet_choice=entry
- var id: String=r.rewards[0].id
- check(r.resolve_reward(id,pet_choice.id,5,false,{},"user://chaos-test.json"),"capture into reserve")
- check(r.team[5].kind=="dragon" and r.team[5].uid!="opponent" and C.attack(r.team[5])==C.attack(enemy[0]),"captured exact permanent stats with new identity")
- check(not r.resolve_reward(id,pet_choice.id,6),"duplicate claim rejected")
+ var relic_choice:Dictionary=r.rewards[0].choices[0]
+ check(r.rewards[0].choices.all(func(entry):return entry.type=="relic"),"opponent pets no longer offered")
+ var id:String=r.rewards[0].id
+ check(r.resolve_reward(id,"",-1,false,{},"user://chaos-test.json"),"skip opponent Relic reward")
+ check(not r.resolve_reward(id,relic_choice.id),"duplicate claim rejected")
  r.next_shop()
  check(r.start_battle(snapshot),"next battle")
  r.apply_result("draw")
@@ -130,22 +128,7 @@ func run_extended() -> void:
  finish(win,"victory")
  finish(loss,"defeat")
  check(win.rewards[0].choices==loss.rewards[0].choices,"equal spoils quality on win and loss")
- r=fresh()
- finish(r,"draw")
- var choice: Dictionary=r.rewards[0].choices.filter(func(e): return e.type=="pet")[0]
- r.team[0].permanent_atk=10
- var id: String=r.rewards[0].id
- check(r.resolve_reward(id,choice.id,0,false,{},"user://chaos-captured.json"),"captured upgraded pet merges")
- check(C.attack(r.team[0])==54 and r.team[0].copies==24 and r.team[0].stars==12 and r.team[0].seals==choice.pet.seals,"captured permanent contribution once and all progress and Seals")
- r=fresh()
- for i in 8: r.team[i]=C.pet("duck","pet_%d" % (i+1))
- r.next_id=9
- finish(r,"draw")
- choice=r.rewards[0].choices.filter(func(e): return e.type=="pet")[0]
- id=r.rewards[0].id
- var before: Array=r.team.duplicate(true)
- check(not r.resolve_reward(id,choice.id,7,false) and r.team==before,"full roster no silent replacement")
- check(r.resolve_reward(id,choice.id,7,true,{},"user://chaos-replace.json") and r.team[7].kind=="hamster","confirmed reserve replacement")
+ var choice:Dictionary={}
  r=fresh()
  r.owned_relics=R.table("relics").keys()
  check(r.owned_relics.size()>5 and r.save_run("user://chaos-relics.json"),"uncapped unique Relics save")

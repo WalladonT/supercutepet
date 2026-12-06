@@ -1,0 +1,42 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_stat_icon.gd" id="1"]
+
+[node name="StatDisplay" type="HBoxContainer"]
+offset_left = -46
+offset_top = 54
+offset_right = 46
+offset_bottom = 78
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 5
+
+[node name="AttackIcon" type="Control" parent="."]
+custom_minimum_size = Vector2(19,22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("1")
+heart = false
+
+[node name="AttackValue" type="Label" parent="."]
+custom_minimum_size = Vector2(18,22)
+layout_mode = 2
+mouse_filter = 2
+text = "3"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+[node name="HealthIcon" type="Control" parent="."]
+custom_minimum_size = Vector2(19,22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("1")
+heart = true
+
+[node name="HealthValue" type="Label" parent="."]
+custom_minimum_size = Vector2(18,22)
+layout_mode = 2
+mouse_filter = 2
+text = "5"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)

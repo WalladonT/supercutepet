@@ -1,0 +1,340 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/editable_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="6"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="8"]
+
+[ext_resource type="Texture2D" path="res://assets/pets/dragon.png" id="preview1"]
+
+[ext_resource type="Texture2D" path="res://assets/pets/bunny.png" id="preview2"]
+
+[ext_resource type="Texture2D" path="res://assets/pets/turtle.png" id="preview3"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(0.729,0.863,0.784,1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[sub_resource type="StyleBoxFlat" id="Style2"]
+bg_color = Color(0.9098039215686274,0.9019607843137255,0.9490196078431372,1)
+corner_radius_top_left = 60
+corner_radius_top_right = 60
+corner_radius_bottom_left = 60
+corner_radius_bottom_right = 60
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackgroundWash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1,0.975,0.94,0.8)
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="ReloadData2" type="Button" parent="."]
+metadata/binding = true
+offset_left = 1050.0
+offset_top = 35.0
+offset_right = 1230.0
+offset_bottom = 75.0
+text = "Reload data"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="MenuHeading" type="Label" parent="."]
+metadata/binding = true
+offset_left = 85.0
+offset_top = 144.0
+offset_right = 645.0
+offset_bottom = 284.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Small friends.\nGrand adventures."
+theme_override_font_sizes/font_size = 47
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 0
+
+[node name="MenuSubtitle" type="Label" parent="."]
+metadata/binding = true
+offset_left = 90.0
+offset_top = 315.0
+offset_right = 620.0
+offset_bottom = 395.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "A little chaos, a lot of heart."
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 0
+
+[node name="NewRunButton" type="Button" parent="."]
+metadata/binding = true
+offset_left = 90.0
+offset_top = 433.0
+offset_right = 410.0
+offset_bottom = 489.0
+text = "Play a new run"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Style1")
+
+[node name="SavedRunIsIncompatibleWithCurrentDataResto1" type="Label" parent="."]
+visible = false
+metadata/binding = true
+offset_left = 90.0
+offset_top = 620.0
+offset_right = 620.0
+offset_bottom = 675.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Saved run is incompatible with current data.\nRestore previous balance or content IDs to continue."
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 0
+
+[node name="ContinueButton" type="Button" parent="."]
+metadata/binding = true
+offset_left = 90.0
+offset_top = 504.0
+offset_right = 410.0
+offset_bottom = 554.0
+text = "Continue run"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="QuitButton" type="Button" parent="."]
+metadata/binding = true
+offset_left = 90.0
+offset_top = 569.0
+offset_right = 240.0
+offset_bottom = 614.0
+text = "Quit"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="PetBackdrop" type="Panel" parent="."]
+metadata/binding = true
+offset_left = 650.0
+offset_top = 132.0
+offset_right = 1190.0
+offset_bottom = 607.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style2")
+
+[node name="DragonPreview" parent="." instance=ExtResource("7")]
+metadata/binding = true
+position = Vector2(920.0,306.0)
+width = 320.0
+
+[node name="Motion" parent="DragonPreview"]
+scale = Vector2(2.909090909090909,2.909090909090909)
+
+[node name="Stats" parent="DragonPreview"]
+visible = false
+offset_top = 148.0
+offset_bottom = 172.0
+
+[node name="Stars" parent="DragonPreview"]
+visible = false
+offset_top = -204.0
+offset_bottom = -180.0
+
+[node name="Seals" parent="DragonPreview"]
+visible = false
+offset_top = 173.0
+offset_bottom = 205.0
+
+[node name="BunnyPreview" parent="." instance=ExtResource("7")]
+metadata/binding = true
+position = Vector2(768.0,465.0)
+width = 205.0
+
+[node name="Motion" parent="BunnyPreview"]
+scale = Vector2(1.8636363636363635,1.8636363636363635)
+
+[node name="Stats" parent="BunnyPreview"]
+visible = false
+offset_top = 96.25
+offset_bottom = 120.25
+
+[node name="Stars" parent="BunnyPreview"]
+visible = false
+offset_top = -140.75
+offset_bottom = -116.75000000000001
+
+[node name="Seals" parent="BunnyPreview"]
+visible = false
+offset_top = 121.25
+offset_bottom = 153.25
+
+[node name="TurtlePreview" parent="." instance=ExtResource("7")]
+metadata/binding = true
+position = Vector2(1080.0,480.0)
+width = 220.0
+
+[node name="Motion" parent="TurtlePreview"]
+scale = Vector2(2.0,2.0)
+
+[node name="Stats" parent="TurtlePreview"]
+visible = false
+offset_top = 103.0
+offset_bottom = 127.0
+
+[node name="Stars" parent="TurtlePreview"]
+visible = false
+offset_top = -149.0
+offset_bottom = -125.00000000000001
+
+[node name="Seals" parent="TurtlePreview"]
+visible = false
+offset_top = 128.0
+offset_bottom = 160.0
+
+[node name="ContentSummary" type="Label" parent="."]
+metadata/binding = true
+offset_left = 690.0
+offset_top = 626.0
+offset_right = 1180.0
+offset_bottom = 656.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "8 PETS / 12 SEALS / ENDLESS CUDDLES"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="Relics" type="HBoxContainer" parent="."]
+offset_left = 50
+offset_top = 665
+offset_right = 290
+offset_bottom = 697
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RelicCollection" parent="." instance=ExtResource("8")]
+visible = false
+offset_left = 310
+offset_top = 656
+offset_right = 358
+offset_bottom = 704
+glyph = "6"
+metadata/binding = true
+
+[node name="Selection" parent="DragonPreview"]
+scale = Vector2(2.909090909090909,2.909090909090909)
+
+[node name="Selection" parent="BunnyPreview"]
+scale = Vector2(1.8636363636363635,1.8636363636363635)
+
+[node name="Selection" parent="TurtlePreview"]
+scale = Vector2(2.0,2.0)
+
+[node name="Portrait" parent="DragonPreview/Motion"]
+texture = ExtResource("preview1")
+
+[node name="Portrait" parent="BunnyPreview/Motion"]
+texture = ExtResource("preview2")
+
+[node name="Portrait" parent="TurtlePreview/Motion"]
+texture = ExtResource("preview3")
+
+[node name="Round1" parent="ResourceBar"]
+visible = false
+
+[node name="RoundValue" parent="ResourceBar"]
+visible = false
+
+[node name="Trophy1" parent="ResourceBar"]
+visible = false
+
+[node name="WinsValue" parent="ResourceBar"]
+visible = false
+
+[node name="Heart1" parent="ResourceBar"]
+visible = false
+
+[node name="HeartsValue" parent="ResourceBar"]
+visible = false
+
+[node name="Coin1" parent="ResourceBar"]
+visible = false
+
+[node name="GoldValue" parent="ResourceBar"]
+visible = false
+
+[node name="RunHistoryButton" type="Button" parent="."]
+offset_left = 270.0
+offset_top = 569.0
+offset_right = 450.0
+offset_bottom = 614.0
+text = "Run History"
+metadata/binding = true
+
+[node name="GhostHistoryButton" type="Button" parent="."]
+offset_left = 470.0
+offset_top = 569.0
+offset_right = 655.0
+offset_bottom = 614.0
+text = "Ghost History"
+metadata/binding = true
+
+[node name="PresentationSettings" type="Button" parent="."]
+offset_left = 500.0
+offset_top = 36.0
+offset_right = 675.0
+offset_bottom = 78.0
+text = "Sound & Motion"
+metadata/binding = true
+
+[node name="JuiceLab" type="Button" parent="."]
+offset_left = 695.0
+offset_top = 36.0
+offset_right = 870.0
+offset_bottom = 78.0
+text = "Game Juice Lab"
+metadata/binding = true
+
+[node name="MarketplaceHistory" type="Button" parent="."]
+offset_left = 270.0
+offset_top = 624.0
+offset_right = 655.0
+offset_bottom = 666.0
+text = "Marketplace History"
+metadata/binding = true

@@ -10,7 +10,7 @@ func test() -> void:
  await process_frame
  var checked := 0
  for texture_path in [game.Catalog.PETS.hamster.sprite,game.Seals.DATA.rage.icon_path]:
-  var preview = Preview.new()
+  var preview = preload("res://scenes/components/hanging_drag_preview.tscn").instantiate()
   preview.setup(load(texture_path),110 if checked==0 else 64)
   root.add_child(preview)
   preview.set_process(false)

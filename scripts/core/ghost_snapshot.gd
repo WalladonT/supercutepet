@@ -10,6 +10,7 @@ static func make(team: Array, relics: Array, battles: int, wins: int, seed_value
  return value
 static func valid_pet(p: Variant) -> bool:
  if not p is Dictionary or not C.PETS.has(p.get("kind","")): return false
+ if p.has("marketplace_origin") and not p.marketplace_origin is bool:return false
  if not p.get("uid") is String or p.uid.is_empty(): return false
  for key in ["copies","stars","permanent_atk","permanent_hp","bonus_atk","bonus_hp"]:
   if not (p.get(key) is int or p.get(key) is float) or not is_finite(float(p[key])) or p[key]!=floor(p[key]): return false
@@ -24,7 +25,7 @@ static func valid_pet(p: Variant) -> bool:
  return true
 static func valid(value: Variant) -> bool:
  if not value is Dictionary: return false
- if value.get("schema_version")!=1 or value.get("ruleset")!=R.balance("combat_ruleset_version") or value.get("data_version")!=R.balance("balance_version"): return false
+ if value.get("schema_version")!=1 or value.get("ruleset")!=R.balance("combat_ruleset_version"): return false
  if not value.get("team") is Array or value.team.size()>int(R.balance("team_size")) or value.team.is_empty(): return false
  if not value.get("id") is String or value.id.is_empty() or not value.get("seed") is String or not value.seed.is_valid_int(): return false
  for key in ["battles","wins","chapter"]:

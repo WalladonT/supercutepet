@@ -1,0 +1,272 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/marketplace/marketplace_history_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="6"]
+
+[sub_resource type="StyleBoxFlat" id="ListingBackground"]
+bg_color = Color(1,0.98,0.95,0.92)
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+
+[node name="MarketplaceHistory" type="Control"]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+grow_horizontal = 2
+
+grow_vertical = 2
+
+theme = ExtResource("1")
+
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+mouse_filter = 2
+
+texture = ExtResource("3")
+
+expand_mode = 1
+
+stretch_mode = 6
+
+[node name="Wash" type="ColorRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+mouse_filter = 2
+
+color = Color(1,0.98,0.95,0.68)
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+
+mouse_filter = 2
+
+script = ExtResource("5")
+
+[node name="Title" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 112
+
+offset_right = 940
+
+offset_bottom = 152
+
+mouse_filter = 2
+
+text = "Marketplace · Development"
+
+theme_override_font_sizes/font_size = 28
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="."]
+
+offset_left = 1100
+
+offset_top = 115
+
+offset_right = 1230
+
+offset_bottom = 153
+
+text = "Back"
+
+script = ExtResource("6")
+
+[node name="Summary" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 164
+
+offset_right = 1220
+
+offset_bottom = 234
+
+mouse_filter = 2
+
+text = "Marketplace statistics"
+
+theme_override_font_sizes/font_size = 16
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Listings" type="ItemList" parent="."]
+theme_override_styles/panel = SubResource("ListingBackground")
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+theme_override_colors/font_selected_color = Color(0.333,0.263,0.369,1)
+
+
+offset_left = 40
+
+offset_top = 245
+
+offset_right = 510
+
+offset_bottom = 585
+
+allow_reselect = true
+
+[node name="DetailScroll" type="ScrollContainer" parent="."]
+
+offset_left = 535
+
+offset_top = 245
+
+offset_right = 1230
+
+offset_bottom = 585
+
+[node name="Details" type="Label" parent="DetailScroll"]
+custom_minimum_size = Vector2(665,0)
+size_flags_horizontal = 3
+
+offset_left = 0
+
+offset_top = 0
+
+offset_right = 665
+
+offset_bottom = 340
+
+mouse_filter = 2
+
+text = "Choose a listing to inspect"
+
+theme_override_font_sizes/font_size = 15
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Delete" type="Button" parent="."]
+
+offset_left = 40
+
+offset_top = 603
+
+offset_right = 250
+
+offset_bottom = 643
+
+text = "Delete selected"
+
+script = ExtResource("6")
+
+[node name="ClearIncompatible" type="Button" parent="."]
+
+offset_left = 270
+
+offset_top = 603
+
+offset_right = 490
+
+offset_bottom = 643
+
+text = "Clear incompatible"
+
+script = ExtResource("6")
+
+[node name="Tier" type="OptionButton" parent="."]
+
+offset_left = 515
+
+offset_top = 603
+
+offset_right = 665
+
+offset_bottom = 643
+
+[node name="ClearTier" type="Button" parent="."]
+
+offset_left = 680
+
+offset_top = 603
+
+offset_right = 860
+
+offset_bottom = 643
+
+text = "Clear tier"
+
+script = ExtResource("6")
+
+[node name="ClearAll" type="Button" parent="."]
+
+offset_left = 885
+
+offset_top = 603
+
+offset_right = 1105
+
+offset_bottom = 643
+
+text = "Clear available"
+
+script = ExtResource("6")
+
+[node name="Message" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 656
+
+offset_right = 1220
+
+offset_bottom = 696
+
+mouse_filter = 2
+
+text = "Completed purchase records are preserved."
+
+theme_override_font_sizes/font_size = 15
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3

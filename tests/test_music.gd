@@ -9,6 +9,8 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void: call_deferred("test")
 func test() -> void:
  var game = load("res://scenes/main_menu.tscn").instantiate()
+ game.history_root="user://music-test-"+preload("res://scripts/history/history_settings.gd").uid()
+ game.run.history_root=game.history_root
  root.add_child(game)
  var music = game.music
  check(not music.player.playing,"menu silent")
@@ -47,7 +49,9 @@ func test() -> void:
  check(not music.player.playing,"victory finishes without looping")
  game.show_relic_selection()
  check(not music.player.playing,"reward redraw does not replay finished cue")
- if game.run.pending_relic_milestone:game.run.choose_relic(game.run.pending_relic_choices[0])
+ while not game.run.rewards.is_empty():
+  var reward=game.run.rewards[0]
+  check(game.run.resolve_reward(reward.id,"continue" if reward.type=="retirement" else ""),"resolve rewards before next shop")
  game.run.next_shop()
  game.show_shop()
  check(music.current_track=="shop" and music.player.playing,"next shop resumes cafe music")
@@ -56,7 +60,21 @@ func test() -> void:
  check(not music.player.playing,"defeat does not play victory cue")
  game.show_menu()
  check(music.current_track=="" and not music.player.playing,"menu stops music")
- check(music.get_child_count()==1,"one player prevents track overlap")
+ check(music.get_children().filter(func(node):return node is AudioStreamPlayer and node.bus=="Music").size()==1,"one music player prevents track overlap")
+ check(music.sfx_pool.size()==8,"bounded sound effects pool")
+ var sound=AudioStreamWAV.new()
+ sound.mix_rate=22050
+ sound.format=AudioStreamWAV.FORMAT_8_BITS
+ var silence=PackedByteArray()
+ silence.resize(11025)
+ silence.fill(128)
+ sound.data=silence
+ music.sounds["hit"]=sound
+ music.last_cues.clear()
+ music.muted=false
+ for i in 20:music.cue("hit")
+ check(music.sfx_pool.filter(func(voice):return voice.playing).size()==1,"identical effects throttled")
+ check(music.sfx_pool[0].bus=="SFX","effects route to SFX bus")
  game.queue_free()
  await process_frame
  print("MUSIC: %d checks, %d failures" % [checks,failures])

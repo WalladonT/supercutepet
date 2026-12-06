@@ -280,7 +280,7 @@ func apply_result(result: String) -> void:
 func next_shop() -> void:
 	if phase != "results" or pending_relic_milestone != 0: return
 	phase = "shop"
-	gold = int(Repo.balance("gold_per_round",10))
+	gold = mini(int(Repo.balance("gold_per_round",10)),int(Repo.balance("maximum_gold_capacity",10)))
 	shop_executor = Executor.new()
 	if shop_frozen:
 		while offers.size() < shop_capacity(): offers.append({})

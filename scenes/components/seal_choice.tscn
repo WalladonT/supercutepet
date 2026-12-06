@@ -1,0 +1,13 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="SealChoice" type="VBoxContainer"]
+theme_override_constants/separation = 8
+
+[node name="Picker" type="OptionButton" parent="."]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(600,0)
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 13

@@ -1,0 +1,159 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/editable_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="6"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/relic_card.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[node name="RelicSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackgroundWash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1,0.975,0.94,0.8)
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="RelicHeading" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 135.0
+offset_right = 1180.0
+offset_bottom = 189.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "A little treasure for your journey"
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="RelicSubtitle" type="Label" parent="."]
+metadata/binding = true
+offset_left = 100.0
+offset_top = 195.0
+offset_right = 1180.0
+offset_bottom = 229.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Choose one permanent Relic"
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="RewardError" type="Label" parent="."]
+metadata/binding = true
+offset_left = 320.0
+offset_top = 604.0
+offset_right = 1220.0
+offset_bottom = 636.0
+mouse_filter = 2
+autowrap_mode = 3
+text = ""
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.6431372549019608,0.3137254901960784,0.396078431372549,1)
+horizontal_alignment = 1
+
+[node name="SaveMenuButton" type="Button" parent="."]
+metadata/binding = true
+offset_left = 530.0
+offset_top = 650.0
+offset_right = 750.0
+offset_bottom = 692.0
+text = "Save & menu"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="Skip1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 1000.0
+offset_top = 650.0
+offset_right = 1180.0
+offset_bottom = 692.0
+text = "Skip"
+script = ExtResource("6")
+mouse_default_cursor_shape = 2
+
+[node name="Relics" type="HBoxContainer" parent="."]
+offset_left = 50
+offset_top = 665
+offset_right = 290
+offset_bottom = 697
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RelicCollection" parent="." instance=ExtResource("7")]
+offset_left = 310
+offset_top = 656
+offset_right = 358
+offset_bottom = 704
+glyph = "6"
+metadata/binding = true
+
+[node name="CardsCenter" type="CenterContainer" parent="."]
+offset_left = 0
+offset_top = 260
+offset_right = 1280
+offset_bottom = 585
+mouse_filter = 2
+
+[node name="Cards" type="HBoxContainer" parent="CardsCenter"]
+layout_mode = 2
+theme_override_constants/separation = 24
+mouse_filter = 2
+
+[node name="Preview1" parent="CardsCenter/Cards" instance=ExtResource("8")]
+metadata/preview_only = true
+
+[node name="Preview2" parent="CardsCenter/Cards" instance=ExtResource("8")]
+metadata/preview_only = true
+
+[node name="Preview3" parent="CardsCenter/Cards" instance=ExtResource("8")]
+metadata/preview_only = true
+
+[node name="PreviewRelic1" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic2" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic3" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)

@@ -1,6 +1,11 @@
+@tool
 extends Button
+const Feel=preload("res://scripts/presentation/presentation_settings.gd")
+var rest_scale:Vector2
 var motion: Tween
 func _ready() -> void:
+ if Engine.is_editor_hint(): return
+ rest_scale=scale
  mouse_entered.connect(func():
   if not disabled:
    bounce(1.06)
@@ -15,7 +20,7 @@ func bounce(value: float) -> void:
  if disabled: return
  if motion: motion.kill()
  motion = create_tween()
- motion.tween_property(self,"scale",Vector2.ONE*value,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+ motion.tween_property(self,"scale",rest_scale*(1.0 if Feel.reduced_motion else value),0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func cue(kind: String) -> void:
  if not is_inside_tree(): return
  var node: Node = self

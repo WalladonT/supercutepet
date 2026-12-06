@@ -1,0 +1,185 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/editable_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="6"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(1.0,0.9803921568627451,0.9568627450980393,1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_left = 40
+corner_radius_bottom_right = 40
+
+[sub_resource type="StyleBoxFlat" id="Style2"]
+bg_color = Color(0.729,0.863,0.784,1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[node name="BattleResult" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackgroundWash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1,0.975,0.94,0.8)
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="ShowResultsPanel1" type="Panel" parent="."]
+metadata/binding = true
+offset_left = 271.0
+offset_top = 118.0
+offset_right = 1009.0
+offset_bottom = 623.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style1")
+
+[node name="ShowResultsLabel1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 300.0
+offset_top = 145.0
+offset_right = 980.0
+offset_bottom = 215.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Victory!"
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="ShowResultsPetActor1" parent="." instance=ExtResource("6")]
+metadata/binding = true
+position = Vector2(640.0,322.0)
+width = 215.0
+
+[node name="Motion" parent="ShowResultsPetActor1"]
+scale = Vector2(1.9545454545454546,1.9545454545454546)
+
+[node name="Stats" parent="ShowResultsPetActor1"]
+offset_top = 100.75
+offset_bottom = 124.75
+
+[node name="Stars" parent="ShowResultsPetActor1"]
+offset_top = -146.25
+offset_bottom = -122.25000000000001
+
+[node name="Seals" parent="ShowResultsPetActor1"]
+offset_top = 125.75
+offset_bottom = 157.75
+
+[node name="ShowResultsLabel2" type="Label" parent="."]
+metadata/binding = true
+offset_left = 310.0
+offset_top = 444.0
+offset_right = 970.0
+offset_bottom = 484.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Your crew did wonderfully."
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="ShowResultsLabel3" type="Label" parent="."]
+metadata/binding = true
+offset_left = 315.0
+offset_top = 489.0
+offset_right = 965.0
+offset_bottom = 524.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Continue"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="ShowResultsButton1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 430.0
+offset_top = 548.0
+offset_right = 850.0
+offset_bottom = 598.0
+text = "Choose"
+script = ExtResource("7")
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Style2")
+
+[node name="MainMenu1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 535.0
+offset_top = 641.0
+offset_right = 745.0
+offset_bottom = 684.0
+text = "Main menu"
+script = ExtResource("7")
+mouse_default_cursor_shape = 2
+
+[node name="Relics" type="HBoxContainer" parent="."]
+offset_left = 50
+offset_top = 665
+offset_right = 290
+offset_bottom = 697
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RelicCollection" parent="." instance=ExtResource("8")]
+offset_left = 310
+offset_top = 656
+offset_right = 358
+offset_bottom = 704
+glyph = "6"
+metadata/binding = true
+
+[node name="Selection" parent="ShowResultsPetActor1"]
+scale = Vector2(1.9545454545454546,1.9545454545454546)
+
+[node name="PreviewRelic1" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic2" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic3" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)

@@ -95,15 +95,52 @@ Do not modify files outside this project unless explicitly necessary and authori
 
 - Keep Relic definitions/reward settings in `data/relics.json` and `data/relic_rewards.json`, using the shared AbilityExecutor and registered effects. Relic magnitudes never scale with pet stars.
 - Relics have uncapped unique ownership. Offer configured choices every two completed battles, including surviving losses and draws. Tier weights follow battle-count progression in data. Persist exact offers and claim IDs.
-- Nonterminal reward order is Battle Spoils, scheduled Relic, retirement, then shop. Spoils come only from the actual pre-battle opponent snapshot. Captures use permanent stats and new ownership IDs; full rosters require explicit merge/replacement. No terminal rewards.
+- Nonterminal reward order is opponent Relic spoils, scheduled Relic, retirement, any pending marketplace visit, then shop. Free opponent pet rewards and capture placement are removed. No terminal rewards.
 - Quote prices before affordability checks; consume discounts only on successful transactions. Persist shop counters; reset battle counters per simulation. Preserve source/Relic/team/pet scope and event identity.
 - Echo Clock repeats only explicitly eligible innate battle-start abilities, using original parameters and caster stars once. Never repeat Seal/Relic effects or recursively trigger bonus attacks.
 - Preserve designer-edited canonical shop configuration rather than restoring legacy test defaults. Run `tests/test_relics.gd` and graphical `tests/test_relic_ui.gd`, plus affected data/combat/editor suites.
 
 ## Chaos saves and verification
 
-- Runtime uses `scripts/core/chaos_run.gd`; save schema 8 backs up legacy saves before converting copies and materializing their existing permanent stats. Never grant retroactive rewards.
-- Combat uses deep copies of active pets; temporary buffs, damage and counters never enter persistent pets or captured rewards.
-- Validate ghost schema, ruleset, data version, unique IDs and technical bounds. Online transport is not implemented; keep snapshots ready for future battle-count matching.
+- Runtime uses `scripts/core/marketplace_run.gd`, extending `historical_run.gd` and `chaos_run.gd`. Save schema 10 adds marketplace state; schema 9 journals local-history writes and backs up older saves before migration. The schema-8 Chaos migration still materializes legacy permanent stats. Never grant retroactive rewards or fabricate historical battles.
+- Combat uses deep copies of active pets; temporary buffs, damage and counters never enter persistent pets or marketplace snapshots.
+- Validate ghost schema, ruleset, unique IDs, content references and technical bounds. Ordinary data/balance revisions remain compatible: preserve recorded permanent stats while resolving current compatible effects. Local matching uses round number, excluding the current run. Online transport is not implemented.
 - Save reward claims atomically and restore the complete prior state on failure. Archive completed runs with their final snapshot.
 - Run `tests/test_chaos.gd`, graphical `tests/test_chaos_ui.gd`, affected Relic/data/scaling suites and balance-editor tests for Chaos changes. Legacy tests asserting the replaced three-star/ten-win rules need updated fixtures.
+
+## Editable UI scenes
+
+- UI appearance is owned by `scenes/screens/*.tscn`, shared `scenes/components/*.tscn`, and `assets/ui/pastel_theme.tres`. Gameplay behavior remains in GDScript. See `scenes/README.md` for editing and binding contracts.
+- Preserve manual positions, sizes, anchors, spacing, textures, fonts and theme overrides. Inspect the current scenes before changing them; never regenerate scenes or recreate static UI hierarchies in runtime code.
+- Reuse PackedScene components for pets, offers, rewards, tooltips and dialogs. Instantiate only variable content and transient feedback. Keep stable node names in sync with controller bindings.
+- Runtime visual changes require a concrete dynamic reason: data-bound text/content icons, occupied/selected/disabled states, container layout or animation. Do not reset authored layout during initialization. Keep pet animation on `Motion`; edit its `Portrait` child for persistent art transforms.
+- Previews must be serialized sample content or safe drawing-only tool scripts. Never run transactions, combat or save/load from editor previews. Remove `preview_only` rows before binding runtime data.
+- Use Godot MCP for scene inspection and screenshots when connected. Do not redesign unrelated UI while implementing gameplay features.
+- Run graphical `tests/test_scene_ui.gd` and `tests/test_scene_shop_input.gd` for scene-binding changes, plus affected existing interaction/UI tests. These verify saved manual edits, previews, dynamic offer counts and purchases. Use an isolated `.qa` APPDATA directory for game tests.
+
+## Local historical ghosts
+
+- See `scripts/history/README.md` for schemas, storage, transaction recovery, compatibility and statistics. Settings live in `data/history.json`; bump its `balance_revision` for meaningful gameplay changes only.
+- Commit the shop-finalized permanent player snapshot and independent opponent/seed to the active checkpoint before publication or combat. Apply queued history writes idempotently; never discard pending work on new-run replacement.
+- Prefer exact-round eligible ghosts, then configured nearby rounds, then existing premades. Exclude current-run, disabled and incompatible ghosts; avoid repeats when alternatives exist. Never use win rate or team strength to weight selection.
+- Keep immutable snapshots, management flags, compact statistics and completed runs separate. Deletion/pruning must preserve aggregate statistics, run history and committed opponents. Destructive UI actions require count-bearing confirmation.
+- Count finalized outcomes from the ghost's perspective; each pet/Seal/Relic definition contributes once per ghost team per battle. Preserve lifetime and revision buckets, show samples and N/A for zero encounters.
+- Run History is normal UI; Ghost History requires both an actual debug build and its configuration gate. No networking or HTML Ghost Editor. Preserve editable scene ownership and existing manual layouts.
+- Run `tests/test_local_history.gd`, `tests/test_history_recovery.gd`, `tests/test_history_integration.gd` and graphical `tests/test_history_ui.gd`, plus affected Chaos/combat/data/scene suites, in an isolated `.qa` profile.
+
+## Presentation and game juice
+
+- See `scripts/presentation/README.md` for tuning, audio event IDs and verification. Shared configuration is `resources/presentation/game_juice_config.tres`; editable effects are in `scenes/vfx`.
+- Consume combat snapshots/events for feedback; never execute gameplay from animation callbacks or share combat RNG with decorative effects. Keep actual damage/stat text consistent with snapshots.
+- Preserve authored Motion/Portrait transforms, cancel superseded tweens, bound transient effects and honor reduced motion. Keep presentation preferences separate from run saves.
+- Missing optional SFX must remain safely silent. Preserve the three supplied music tracks and single music-player behavior.
+- Game Juice Lab requires a debug build and must never write run/history/statistics data. Run `tests/test_game_juice.gd`, `tests/test_music.gd`, and affected graphical scene/input/battle suites in isolated `.qa` APPDATA for presentation changes.
+
+## Local pet marketplace
+
+- See `scripts/marketplace/README.md`. Configuration lives in `data/balance.json.marketplace` and Global Balance in the existing editor. Keep 30-win completion and 10/20 retirement; market visits default to 6/12/18/24 victories only.
+- Marketplace visits share one upcoming-shop budget and shop-entry event. Preserve exact offered IDs, transaction limits and completed visits across reloads. Never reroll, fabricate listings or mix milestone pools.
+- Registering an active pet removes it for no gold only after confirmation; protect the last active pet. Purchases use raw listing price, existing merge/Seal conflict rules and no shop discounts. Marketplace-origin flags survive merges and serialization; no resale.
+- Use the independent local repository, durable run receipt and recoverable pending journal. Recover before new runs, queries that expose availability, transactions or maintenance. Preserve sold receipts and historical prices; deleted listings are tombstones.
+- Do not implement online transport, premium currency or cosmetics. Local records are not trusted online evidence.
+- Run `tests/test_marketplace.gd`, `tests/test_marketplace_recovery.gd`, graphical `tests/test_marketplace_ui.gd`, balance-server tests and affected history/Chaos/scene suites in isolated `.qa` profiles.

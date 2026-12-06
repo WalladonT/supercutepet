@@ -1,0 +1,66 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/round_button.gd" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(0.949,0.894,0.898,1)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[sub_resource type="StyleBoxFlat" id="Style2"]
+bg_color = Color(0.98,0.94,0.94,1)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[sub_resource type="StyleBoxFlat" id="Style3"]
+bg_color = Color(0.9,0.73,0.78,1)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[node name="RoundButton" type="Button"]
+offset_left = 0
+offset_top = 0
+offset_right = 48
+offset_bottom = 48
+theme = ExtResource("1")
+script = ExtResource("2")
+glyph = "♪"
+theme_override_styles/normal = SubResource("Style1")
+theme_override_styles/hover = SubResource("Style2")
+theme_override_styles/pressed = SubResource("Style3")
+
+[node name="Artwork" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Glyph" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+[node name="ActiveBadge" type="Polygon2D" parent="."]
+visible = false
+position = Vector2(41,7)
+color = Color(0.439,0.663,0.58,1)
+polygon = PackedVector2Array(5,0,4.33,2.5,2.5,4.33,0,5,-2.5,4.33,-4.33,2.5,-5,0,-4.33,-2.5,-2.5,-4.33,0,-5,2.5,-4.33,4.33,-2.5)

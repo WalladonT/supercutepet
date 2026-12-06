@@ -1,0 +1,133 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/history_theme.tres" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="2"]
+
+[node name="MarketplaceConfirmation" type="ConfirmationDialog"]
+
+title = "Marketplace"
+
+size = Vector2i(660,600)
+
+min_size = Vector2i(660,600)
+
+theme = ExtResource("1")
+
+ok_button_text = "Confirm"
+
+[node name="Body" type="VBoxContainer" parent="."]
+
+offset_left = 18
+
+offset_top = 18
+
+offset_right = 642
+
+offset_bottom = 535
+
+theme_override_constants/separation = 8
+
+[node name="Summary" type="Label" parent="Body"]
+
+offset_left = 0
+
+offset_top = 0
+
+offset_right = 610
+
+offset_bottom = 40
+
+mouse_filter = 2
+
+text = "Pet details"
+
+theme_override_font_sizes/font_size = 20
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Preview" type="Control" parent="Body"]
+
+custom_minimum_size = Vector2(610,185)
+
+mouse_filter = 2
+
+[node name="Pet" parent="Body/Preview" instance=ExtResource("2")]
+
+position = Vector2(305,85)
+
+[node name="Scroll" type="ScrollContainer" parent="Body"]
+
+custom_minimum_size = Vector2(610,100)
+
+[node name="Details" type="Label" parent="Body/Scroll"]
+custom_minimum_size = Vector2(590,0)
+size_flags_horizontal = 3
+
+offset_left = 0
+
+offset_top = 0
+
+offset_right = 590
+
+offset_bottom = 120
+
+mouse_filter = 2
+
+text = "Permanent configuration"
+
+theme_override_font_sizes/font_size = 14
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Price" type="SpinBox" parent="Body"]
+
+min_value = 1
+
+max_value = 10
+
+step = 1
+
+value = 5
+
+prefix = "Listing price: "
+
+suffix = " gold"
+
+[node name="Destination" type="OptionButton" parent="Body"]
+
+custom_minimum_size = Vector2(610,36)
+
+[node name="Conflicts" type="VBoxContainer" parent="Body"]
+
+theme_override_constants/separation = 4
+
+[node name="Warning" type="Label" parent="Body"]
+
+offset_left = 0
+
+offset_top = 0
+
+offset_right = 610
+
+offset_bottom = 64
+
+mouse_filter = 2
+
+text = "Confirm this transaction"
+
+theme_override_font_sizes/font_size = 15
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3

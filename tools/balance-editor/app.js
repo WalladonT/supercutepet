@@ -690,6 +690,9 @@ function renderBalance(w){
     }
   }
   settings(b.chaos,schemas.balance.properties.chaos,chaos);w.append(chaos);
+  const market=el('section',{class:'panel'},heading('Local Pet Marketplace'));
+  market.append(field("Maximum gold capacity",b.maximum_gold_capacity,v=>change(()=>b.maximum_gold_capacity=v),{type:"number",min:1,max:1000,step:1}));
+  settings(b.marketplace,schemas.balance.properties.marketplace,market);w.append(market);
 }
 function weightFields(obj){
   return el('div',{

@@ -1,0 +1,145 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/history_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/history/run_history_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/ghost_detail_panel.tscn" id="6"]
+
+[node name="run_history_screen" type="Control"]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+theme = ExtResource("1")
+
+script = ExtResource("2")
+
+[node name="Background" type="TextureRect" parent="."]
+
+texture = ExtResource("3")
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+expand_mode = 1
+
+stretch_mode = 6
+
+mouse_filter = 2
+
+[node name="Wash" type="ColorRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+color = Color(1,0.975,0.94,0.94)
+
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+
+script = ExtResource("5")
+
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="."]
+
+offset_left = 35
+
+offset_top = 93
+
+offset_right = 1015
+
+offset_bottom = 138
+
+mouse_filter = 2
+
+text = "Your adventures"
+
+theme_override_font_sizes/font_size = 30
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="."]
+
+offset_left = 1110
+
+offset_top = 100
+
+offset_right = 1240
+
+offset_bottom = 140
+
+text = "Back"
+
+[node name="List" type="ScrollContainer" parent="."]
+
+offset_left = 35
+
+offset_top = 155
+
+offset_right = 415
+
+offset_bottom = 675
+
+horizontal_scroll_mode = 0
+
+[node name="Entries" type="VBoxContainer" parent="List"]
+
+size_flags_horizontal = 3
+
+theme_override_constants/separation = 12
+
+[node name="Detail" parent="." instance=ExtResource("6")]
+
+offset_left = 435
+
+offset_top = 155
+
+offset_right = 1240
+
+offset_bottom = 675
+
+[node name="Empty" type="Label" parent="."]
+
+offset_left = 45
+
+offset_top = 165
+
+offset_right = 385
+
+offset_bottom = 245
+
+mouse_filter = 2
+
+text = "Your completed runs will appear here."
+
+theme_override_font_sizes/font_size = 18
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3

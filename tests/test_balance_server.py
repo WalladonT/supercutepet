@@ -89,6 +89,19 @@ class EditorTests(unittest.TestCase):
         _,result=self.request('/api/validate',{'bundle':draft})
         self.assertTrue(result['errors'])
         self.assertEqual(server.read_bundle(),self.baseline)
+    def test_marketplace_configuration(self):
+        draft=copy.deepcopy(self.baseline)
+        self.assertNotIn('pets',draft['balance']['chaos']['spoils'])
+        draft['balance']['marketplace']['default_listing_price']=7
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertFalse(result['errors'])
+        draft['balance']['marketplace']['maximum_listing_price']=11
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertTrue(result['errors'])
+        draft=copy.deepcopy(self.baseline)
+        draft['balance']['marketplace']['victory_milestones']=[6,6,30]
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertTrue(result['errors'])
     def test_token_and_origin(self):
         self.assertEqual(self.request('/api/save',{},token=False)[0],403)
         self.assertEqual(self.request('/api/save',{},origin='https://example.com')[0],403)

@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/history/history_pet.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="2"]
+
+[node name="HistoryPet" type="Control"]
+
+script = ExtResource("1")
+
+custom_minimum_size = Vector2(132,195)
+
+mouse_filter = 2
+
+[node name="Pet" parent="." instance=ExtResource("2")]
+
+position = Vector2(66.0,85)
+
+scale = Vector2(1,1)
+
+[node name="Missing" type="Label" parent="."]
+visible = false
+
+offset_left = 0
+
+offset_top = 0
+
+offset_right = 132
+
+offset_bottom = 195
+
+mouse_filter = 2
+
+text = "Unavailable"
+
+theme_override_font_sizes/font_size = 12
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 1
+
+autowrap_mode = 3

@@ -41,6 +41,7 @@ func merge_into(source: Dictionary,target: Dictionary,resolved_seals: Array = []
  target.permanent_atk = int(target.get("permanent_atk",Catalog.PETS[target.kind].atk))+contribution(Catalog.attack(source))
  target.permanent_hp = int(target.get("permanent_hp",Catalog.PETS[target.kind].hp))+contribution(Catalog.health(source))
  target.seals = Seals.merged(source,target,{}) if resolved_seals.is_empty() else resolved_seals.duplicate()
+ if source.get("marketplace_origin",false):target.marketplace_origin=true
  target.copies = int(target.copies)+int(source.copies)
  target.stars = Catalog.star_level(target.copies)
  upgraded_uid=target.uid
@@ -71,9 +72,6 @@ func apply_result(result: String) -> void:
  var settings: Dictionary=Repo.balance("chaos").spoils
  if settings.enabled and settings[result]:
   var choices: Array=[]
-  if settings.pets:
-   for pet in opponent.team:
-    if not pet.is_empty(): choices.append({"id":"pet:"+pet.uid,"type":"pet","pet":pet.duplicate(true)})
   if settings.relics:
    for id in opponent.relics:
     if id not in owned_relics: choices.append({"id":"relic:"+id,"type":"relic","relic":id})
@@ -126,28 +124,7 @@ func resolve_reward(id: String,choice: String="",target: int=-1,replace: bool=fa
    if entry.type=="relic":
     if entry.relic in owned_relics: return false
     owned_relics.append(entry.relic)
-   else:
-    if target<0 or target>=roster_size(): return reject("Choose an active or reserve slot.")
-    var pet:=Catalog.permanent_copy(entry.pet)
-    pet.uid="pet_%d" % next_id
-    var settings: Dictionary=Repo.balance("chaos").spoils
-    if not settings.preserve_stars:
-     pet.copies=1
-     pet.stars=1
-    if not settings.preserve_stats:
-     pet.permanent_atk=Catalog.PETS[pet.kind].atk
-     pet.permanent_hp=Catalog.PETS[pet.kind].hp
-     pet.bonus_atk=0
-     pet.bonus_hp=0
-    if not settings.preserve_seals: pet.seals=["","",""]
-    if has_pet(target) and not replace:
-     var error:=merge_error(pet,team[target])
-     if error!="": return reject(error)
-     var resolved:=Seals.merged(pet,team[target],seals)
-     if resolved.is_empty(): return reject("Choose one Seal per conflicting tier.")
-     merge_into(pet,team[target],resolved)
-    else: team[target]=pet
-    next_id+=1
+   else: return reject("Opponent pet rewards are no longer available.")
  elif reward.type=="spoils" and not Repo.balance("chaos").spoils.allow_skip: return reject("Skipping Battle Spoils is disabled.")
  claimed_rewards.append(id)
  rewards.pop_front()
@@ -289,8 +266,10 @@ func buy_replacing(index: int,target: int,confirmed: bool=false) -> bool:
  restore_data(before)
  return reject("Could not save replacement; nothing was consumed.")
 
+func uses_history_repository() -> bool: return false
+
 func save_run(path: String=SAVE_PATH) -> bool:
- if phase=="end" and not final_snapshot.is_empty():
+ if not uses_history_repository() and phase=="end" and not final_snapshot.is_empty():
   var history_path:=path+".completed.json"
   var history: Variant=JSON.parse_string(FileAccess.get_file_as_string(history_path)) if FileAccess.file_exists(history_path) else {}
   if not history is Dictionary: return reject("Completed-run archive is invalid; repair it before saving.")

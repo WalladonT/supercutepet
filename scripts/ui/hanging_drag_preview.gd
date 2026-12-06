@@ -1,8 +1,9 @@
 extends Control
 ## Cursor is the suspension point; only the hanging artwork rotates.
+const Feel=preload("res://scripts/presentation/presentation_settings.gd")
 const MAX_ANGLE := 0.38
-var hanger := Node2D.new()
-var portrait := Sprite2D.new()
+var hanger: Node2D
+var portrait: Sprite2D
 var angle: float = 0.0
 var angular_velocity: float = 0.0
 var last_pointer := Vector2.ZERO
@@ -11,13 +12,9 @@ var base_scale := Vector2.ONE
 static var bounds_cache: Dictionary = {}
 
 func setup(texture: Texture2D, display_width: float) -> void:
- mouse_filter = Control.MOUSE_FILTER_IGNORE
- add_child(hanger)
- hanger.position = Vector2(0,10)
- hanger.add_child(portrait)
+ hanger=$Hanger
+ portrait=$Hanger/Portrait
  portrait.texture = texture
- portrait.centered = false
- portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  var key := texture.resource_path
  if not bounds_cache.has(key):
   var image := texture.get_image()
@@ -46,6 +43,9 @@ func _ready() -> void:
  queue_redraw()
 
 func _draw() -> void:
+ draw_set_transform(Vector2(8,108),0,Vector2(1,0.22))
+ draw_circle(Vector2.ZERO,40,Color(0.35,0.25,0.32,0.12))
+ draw_set_transform(Vector2.ZERO)
  draw_line(Vector2.ZERO,Vector2(0,10),Color("9b8299"),1.5,true)
  draw_arc(Vector2(0,10),3,0,TAU,16,Color("d2b5bd"),1.5,true)
 
@@ -56,6 +56,9 @@ func _process(delta: float) -> void:
  last_pointer = pointer
 
 func step_motion(velocity: Vector2, delta: float) -> void:
+ if Feel.reduced_motion:
+  hanger.rotation=0
+  return
  var dt := minf(delta,0.05)
  filtered_velocity = filtered_velocity.lerp(velocity.limit_length(1800),1.0-exp(-12.0*dt))
  # Moving right leaves the suspended body trailing left; reverse to swing back.

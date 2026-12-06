@@ -1,0 +1,53 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="2"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="3"]
+
+[node name="MarketplaceTeamSlot" type="Control"]
+
+custom_minimum_size = Vector2(185,150)
+
+theme = ExtResource("1")
+
+[node name="Pet" parent="." instance=ExtResource("2")]
+
+position = Vector2(92,40)
+
+[node name="Motion" parent="Pet"]
+
+scale = Vector2(0.65,0.65)
+
+[node name="Stats" parent="Pet"]
+
+offset_top = 30
+
+offset_bottom = 54
+
+[node name="Stars" parent="Pet"]
+
+offset_top = -48
+
+offset_bottom = -24
+
+[node name="Seals" parent="Pet"]
+
+offset_top = 55
+
+offset_bottom = 80
+
+[node name="Select" type="Button" parent="."]
+
+offset_left = 0
+
+offset_top = 124
+
+offset_right = 185
+
+offset_bottom = 149
+
+text = "Slot 1"
+
+script = ExtResource("3")

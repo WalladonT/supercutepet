@@ -176,22 +176,10 @@
               "minimum": 1,
               "maximum": 3
             },
-            "pets": {
-              "type": "boolean"
-            },
             "relics": {
               "type": "boolean"
             },
             "allow_skip": {
-              "type": "boolean"
-            },
-            "preserve_stars": {
-              "type": "boolean"
-            },
-            "preserve_stats": {
-              "type": "boolean"
-            },
-            "preserve_seals": {
               "type": "boolean"
             }
           },
@@ -201,12 +189,8 @@
             "defeat",
             "draw",
             "choice_count",
-            "pets",
             "relics",
-            "allow_skip",
-            "preserve_stars",
-            "preserve_stats",
-            "preserve_seals"
+            "allow_skip"
           ],
           "additionalProperties": false
         }
@@ -223,6 +207,102 @@
         "max_permanent_stat",
         "reward_order",
         "spoils"
+      ],
+      "additionalProperties": false
+    },
+    "maximum_gold_capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "marketplace": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "victory_milestones": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 20,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 29
+          }
+        },
+        "offers_per_visit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maximum_registrations_per_visit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maximum_purchases_per_visit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "registration_fee": {
+          "const": 0
+        },
+        "minimum_listing_price": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "maximum_listing_price": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "default_listing_price": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "price_increment": {
+          "const": 1
+        },
+        "allow_previous_run_self_purchase": {
+          "type": "boolean"
+        },
+        "allow_current_run_purchase": {
+          "const": false
+        },
+        "allow_resale": {
+          "const": false
+        },
+        "allow_reroll": {
+          "const": false
+        },
+        "allow_listing_expiration": {
+          "const": false
+        },
+        "allow_cross_tier_purchase": {
+          "const": false
+        }
+      },
+      "required": [
+        "enabled",
+        "victory_milestones",
+        "offers_per_visit",
+        "maximum_registrations_per_visit",
+        "maximum_purchases_per_visit",
+        "registration_fee",
+        "minimum_listing_price",
+        "maximum_listing_price",
+        "default_listing_price",
+        "price_increment",
+        "allow_previous_run_self_purchase",
+        "allow_current_run_purchase",
+        "allow_resale",
+        "allow_reroll",
+        "allow_listing_expiration",
+        "allow_cross_tier_purchase"
       ],
       "additionalProperties": false
     }
@@ -245,7 +325,9 @@
     "max_ability_activations",
     "star_multipliers",
     "star_copy_thresholds",
-    "chaos"
+    "chaos",
+    "maximum_gold_capacity",
+    "marketplace"
   ],
   "additionalProperties": false
 }

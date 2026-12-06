@@ -1,0 +1,111 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/history/ghost_detail_panel.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/history_pet.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/history_pet_mini.tscn" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+
+bg_color = Color(1,0.98,0.95,0.88)
+
+corner_radius_top_left = 12
+
+corner_radius_top_right = 12
+
+corner_radius_bottom_left = 12
+
+corner_radius_bottom_right = 12
+
+[node name="Detail" type="PanelContainer"]
+
+script = ExtResource("1")
+
+theme_override_styles/panel = SubResource("Style1")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Scroll"]
+
+size_flags_horizontal = 3
+
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Scroll/Rows"]
+
+text = "Select a recorded crew"
+
+custom_minimum_size = Vector2(650,0)
+
+autowrap_mode = 3
+
+size_flags_horizontal = 3
+
+theme_override_font_sizes/font_size = 23
+
+[node name="Team" type="HBoxContainer" parent="Scroll/Rows"]
+
+alignment = 1
+
+theme_override_constants/separation = 0
+
+[node name="Pet0" parent="Scroll/Rows/Team" instance=ExtResource("2")]
+
+[node name="Pet1" parent="Scroll/Rows/Team" instance=ExtResource("2")]
+
+[node name="Pet2" parent="Scroll/Rows/Team" instance=ExtResource("2")]
+
+[node name="Pet3" parent="Scroll/Rows/Team" instance=ExtResource("2")]
+
+[node name="Pet4" parent="Scroll/Rows/Team" instance=ExtResource("2")]
+
+[node name="Metadata" type="Label" parent="Scroll/Rows"]
+
+text = "Permanent stats, formation, Seals and Relics"
+
+custom_minimum_size = Vector2(650,0)
+
+autowrap_mode = 3
+
+size_flags_horizontal = 3
+
+theme_override_font_sizes/font_size = 13
+
+[node name="ReserveLabel" type="Label" parent="Scroll/Rows"]
+
+text = "Reserve pets (inactive in combat)"
+
+custom_minimum_size = Vector2(650,0)
+
+autowrap_mode = 3
+
+size_flags_horizontal = 3
+
+theme_override_font_sizes/font_size = 16
+
+[node name="Reserve" type="HBoxContainer" parent="Scroll/Rows"]
+
+alignment = 1
+
+[node name="Pet0" parent="Scroll/Rows/Reserve" instance=ExtResource("3")]
+
+[node name="Pet1" parent="Scroll/Rows/Reserve" instance=ExtResource("3")]
+
+[node name="Pet2" parent="Scroll/Rows/Reserve" instance=ExtResource("3")]
+
+[node name="Relics" type="HBoxContainer" parent="Scroll/Rows"]
+
+[node name="Details" type="Label" parent="Scroll/Rows"]
+
+text = ""
+
+custom_minimum_size = Vector2(650,0)
+
+autowrap_mode = 3
+
+size_flags_horizontal = 3
+
+theme_override_font_sizes/font_size = 13

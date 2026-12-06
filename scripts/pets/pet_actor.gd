@@ -1,13 +1,22 @@
 class_name PetActor
 extends Node2D
 
+const Feel=preload("res://scripts/presentation/presentation_settings.gd")
+const VFX=preload("res://scripts/presentation/vfx_library.gd")
+@export var juice:Resource=preload("res://resources/presentation/game_juice_config.tres")
+var rest_position:Vector2
+var rest_rotation:float
+var rest_tint:Color
+var hovered:bool=false
+var effect_material:ShaderMaterial
+var effect_motion:Tween
 const StatIcon = preload("res://scripts/ui/pet_stat_icon.gd")
 var attack_value: Label
 var health_value: Label
 var selection_glow: bool = false
 var star_level: int = 1
 var rarity_color: Color = Color.WHITE
-var sprite: Sprite2D
+var sprite: Node2D
 const StarProgress = preload("res://scripts/ui/star_progress.gd")
 const SealWidget = preload("res://scripts/ui/seal_widget.gd")
 var seal_widget: Control
@@ -23,52 +32,42 @@ var acting: bool = false
 var dead: bool = false
 var enemy: bool = false
 var motion: Tween
-var width: float = 150.0
+@export var width: float = 110.0
+@export var portrait_override: Texture2D
+@export var idle_animation: bool = true
 
-func setup(p: Dictionary, at: Vector2, mirrored: bool, display_width: float = 150.0) -> void:
-	position = at
-	home = at
-	enemy = mirrored
-	width = display_width
-	star_level = int(p.get("stars", 1))
-	rarity_color = PetCatalog.RARITY_COLORS[PetCatalog.PETS[p.kind].rarity]
-	sprite = Sprite2D.new()
-	sprite.texture = load(PetCatalog.PETS[p.kind].sprite)
-	sprite.flip_h = mirrored
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	base_scale = Vector2.ONE * display_width / float(sprite.texture.get_width())
-	sprite.scale = base_scale
-	add_child(sprite)
-	stats = HBoxContainer.new()
-	stats.position = Vector2(-46, width * 0.45 + 4)
-	stats.size = Vector2(92, 24)
-	stats.alignment = BoxContainer.ALIGNMENT_CENTER
-	stats.add_theme_constant_override("separation", 5)
-	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(stats)
-	for is_heart in [false, true]:
-		var icon: Control = StatIcon.new()
-		icon.heart = is_heart
-		icon.custom_minimum_size = Vector2(19, 22)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stats.add_child(icon)
-		var value: Label = Label.new()
-		value.custom_minimum_size = Vector2(18, 22)
-		value.add_theme_color_override("font_color", Color("55435e"))
-		value.add_theme_font_size_override("font_size", 17)
-		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stats.add_child(value)
-		if is_heart: health_value = value
-		else: attack_value = value
-	stars = StarProgress.new()
+func _ready() -> void:
+	sprite=$Motion
+	stats=$Stats
+	stars=$Stars
+	seal_widget=$Seals
+	attack_value=$Stats/AttackValue
+	health_value=$Stats/HealthValue
+	inspect_hover=$Inspect
+	home=position
+	base_scale=sprite.scale
+	rest_position=sprite.position
+	rest_rotation=sprite.rotation
+	rest_tint=sprite.modulate
+	if $Motion/Portrait.material==null:
+		effect_material=ShaderMaterial.new()
+		effect_material.shader=preload("res://assets/shaders/pet_feedback.gdshader")
+		$Motion/Portrait.material=effect_material
+	inspect_hover.mouse_entered.connect(func():hovered=true)
+	inspect_hover.mouse_exited.connect(func():hovered=false)
+
+func setup(p: Dictionary, at: Vector2, mirrored: bool, _display_width: float = 110.0) -> void:
+	# Caller supplies the existing scene anchor; internal layout is never reset.
+	home=position
+	enemy=mirrored
+	star_level=int(p.get("stars",1))
+	rarity_color=PetCatalog.RARITY_COLORS[PetCatalog.PETS[p.kind].rarity]
+	$Motion/Portrait.texture=portrait_override if portrait_override else load(PetCatalog.PETS[p.kind].sprite)
+	$Stars/Rarity.color=rarity_color
+	$Motion/Portrait.flip_h=mirrored
 	stars.setup(p)
-	stars.position = Vector2(-60, -width * 0.55 - 28)
-	add_child(stars)
-	seal_widget = SealWidget.new()
-	add_child(seal_widget)
 	seal_widget.setup(p)
-	seal_widget.position = Vector2(-48,width * 0.45 + 29)
-	clock = float(hash(p.uid) % 100) / 10.0
+	clock=float(hash(p.uid)%100)/10.0
 	update_stats(p)
 
 func update_stats(p: Dictionary) -> void:
@@ -79,113 +78,102 @@ func update_stats(p: Dictionary) -> void:
 
 func set_selected(value: bool) -> void:
 	selection_glow = value
-	queue_redraw()
-
-func _draw() -> void:
-	# Elliptical grounding shadow; selection changes only the soft ground tint.
-	draw_set_transform(Vector2(0, width * 0.34), 0, Vector2(1, 0.22))
-	if selection_glow:
-		for i in range(4, 0, -1):
-			draw_circle(Vector2.ZERO, width * 0.46 + i * 3, Color(0.48, 0.72, 0.61, 0.035))
-		draw_arc(Vector2.ZERO, width * 0.46, 0, TAU, 48, Color("83ac99"), 1.5, true)
-	draw_circle(Vector2.ZERO, width * 0.36, Color(0.30, 0.27, 0.25, 0.08))
-	draw_set_transform(Vector2.ZERO)
-	if stars.visible: draw_circle(Vector2(-45, stars.position.y + 14), 3, rarity_color)
+	$Selection.selected = value
+	$Selection.queue_redraw()
 
 func _process(delta: float) -> void:
 	clock += delta * playback_speed
 	if not acting and not dead:
-		sprite.position.y = sin(clock * 2.8) * 4.0
-		sprite.rotation = sin(clock * 1.9) * 0.025
-		sprite.scale = base_scale * Vector2(1.0+sin(clock*2.8)*0.015,1.0-sin(clock*2.8)*0.015)
+		var phase=clock*TAU/maxf(0.5,juice.idle_period+float(absi(hash(name))%7)*0.035)
+		var amount=0.0 if Feel.reduced_motion or not idle_animation else 1.0
+		sprite.position=rest_position+Vector2(0,sin(phase)*juice.idle_bounce_height*amount)
+		sprite.rotation=rest_rotation+sin(phase*0.7)*juice.idle_rotation*amount
+		var swell=sin(phase)*juice.idle_breathing*amount
+		var hover_scale=1.0 if Feel.reduced_motion else (1.05 if hovered else 1.015 if selection_glow else 1.0)
+		sprite.scale=base_scale*Vector2(1+swell,1-swell)*hover_scale
 
 func reset_pose() -> void:
+	if effect_motion and effect_motion.is_valid():effect_motion.kill()
+	if sprite.has_meta("feedback_tween"):
+		var pulse:Tween=sprite.get_meta("feedback_tween")
+		if pulse and pulse.is_valid():pulse.kill()
 	if motion and motion.is_valid(): motion.kill()
-	position = home
-	sprite.position = Vector2.ZERO
-	sprite.rotation = 0
-	sprite.scale = base_scale
-	sprite.modulate = Color.WHITE
-	acting = true
+	sprite.position=rest_position
+	sprite.rotation=rest_rotation
+	sprite.scale=base_scale
+	sprite.modulate=rest_tint
+	if effect_material:
+		for key in ["flash","glow","desaturate"]:effect_material.set_shader_parameter(key,0.0)
+	acting=false
 
-func animate(kind: String, speed: float) -> void:
-	if kind == "revive":
-		dead = false
+func animate(kind: String, speed: float=1.0) -> void:
+	if kind=="revive":
+		dead=false
 		show()
-		modulate = Color.WHITE
-	if dead: return
-	playback_speed = speed
+	if dead:return
+	playback_speed=maxf(1,speed)
 	reset_pose()
-	motion = create_tween()
-	var duration: float = 1.0 / speed
-	var direction: float = -1.0 if enemy else 1.0
+	acting=true
+	motion=create_tween()
+	var d=1.0/playback_speed
+	var direction=-1.0 if enemy else 1.0
+	var moving=not Feel.reduced_motion
+	var travel=1.0 if moving else 0.0
+	var burst={"hit":"impact_burst","heavy_hit":"impact_burst","heal":"healing_hearts","buff":"buff_particles","debuff":"debuff_particles","faint":"faint_puff","sell":"coin_burst","revive":"revival_glow","upgrade":"star_upgrade","merge":"sparkle_burst","victory":"victory_confetti","block":"freeze_effect","recruit":"sparkle_burst","ability":"sparkle_burst"}.get(kind,"")
+	if burst!="":VFX.spawn(self,burst,rest_position,speed,1.5 if kind=="heavy_hit" else 1.0)
+	if effect_material and kind in ["hit","heavy_hit"] and not Feel.reduced_motion and Feel.intensity>0:
+		effect_material.set_shader_parameter("flash",0.8)
+	if effect_material and Feel.intensity>0 and kind in ["heal","buff","ability","revive","upgrade","merge","block","debuff"]:
+		effect_material.set_shader_parameter("glow_color",Color("9fe3bc") if kind=="heal" else Color("a6d9f6") if kind=="block" else Color("d4acf0") if kind=="debuff" else Color("ffdc83"))
+		effect_material.set_shader_parameter("glow",0.3 if Feel.reduced_motion else 0.8)
 	match kind:
 		"attack":
-			motion.tween_property(sprite, "scale", base_scale * Vector2(1.15, 0.82), 0.09 * duration)
-			motion.tween_property(sprite, "position", Vector2(45 * direction, -18), 0.15 * duration).set_trans(Tween.TRANS_QUAD)
-			motion.parallel().tween_property(sprite, "scale", base_scale * Vector2(0.95, 1.08), 0.15 * duration)
-			motion.tween_property(sprite, "position", Vector2.ZERO, 0.22 * duration).set_trans(Tween.TRANS_BOUNCE)
-		"hit":
-			sprite.modulate = Color("ff8e9c")
-			motion.tween_property(sprite, "position:x", -10 * direction, 0.05 * duration)
-			motion.tween_property(sprite, "position:x", 7 * direction, 0.05 * duration)
-			motion.tween_property(sprite, "position:x", -4 * direction, 0.05 * duration)
-			motion.tween_property(sprite, "position", Vector2.ZERO, 0.10 * duration)
-		"upgrade":
-			var banner: Label = Label.new()
-			banner.text = "%d STARS!" % star_level
-			banner.position = Vector2(58, -59)
-			banner.add_theme_font_size_override("font_size", 13)
-			banner.add_theme_color_override("font_color", Color("b98716"))
-			add_child(banner)
-			sparkles(speed)
-			motion.tween_property(sprite, "scale", base_scale * 1.25, 0.18 * duration)
-			motion.parallel().tween_property(sprite, "position:y", -18.0, 0.18 * duration)
-			motion.tween_property(sprite, "scale", base_scale, 0.35 * duration).set_trans(Tween.TRANS_BOUNCE)
-			motion.parallel().tween_property(sprite, "position:y", 0.0, 0.35 * duration)
-			motion.tween_interval(0.6 * duration)
-			motion.tween_callback(banner.queue_free)
-		"ability", "heal", "buff", "recruit", "revive", "block":
-			sprite.modulate = Color("94c9ed") if kind == "block" else Color("a9e0bc") if kind == "heal" else Color(1.25, 1.15, 0.85)
-			motion.tween_property(sprite, "scale", base_scale * 1.12, 0.15 * duration)
-			motion.tween_property(sprite, "scale", base_scale, 0.15 * duration)
-			sparkles(speed)
-		"faint", "sell":
-			dead = true
-			sparkles(speed)
-			motion.tween_property(sprite,"rotation",-0.18,0.08*duration)
-			motion.tween_property(sprite,"rotation",0.18,0.08*duration)
-			motion.tween_property(sprite, "scale", base_scale * Vector2(1.25, 0.15), 0.22 * duration)
-			motion.parallel().tween_property(self, "modulate:a", 0.0, 0.32 * duration)
+			motion.tween_property(sprite,"position",rest_position+Vector2(-8*direction,-2)*travel,juice.anticipation_duration*d)
+			motion.parallel().tween_property(sprite,"scale",base_scale*(Vector2(1.12,0.86) if moving else Vector2.ONE),juice.anticipation_duration*d)
+			motion.tween_property(sprite,"position",rest_position+Vector2(juice.lunge_distance*direction,-12)*travel,juice.lunge_duration*d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			motion.parallel().tween_property(sprite,"scale",base_scale*(Vector2(0.94,1.08) if moving else Vector2.ONE),juice.lunge_duration*d)
+			motion.tween_interval(juice.impact_hold*d)
+			motion.tween_property(sprite,"position",rest_position,juice.recovery_duration*d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			motion.parallel().tween_property(sprite,"scale",base_scale,juice.recovery_duration*d)
+		"hit","heavy_hit":
+			motion.tween_property(sprite,"position",rest_position+Vector2(-juice.hit_recoil*direction*(1.5 if kind=="heavy_hit" else 1.0),0)*travel,0.06*d)
+			motion.parallel().tween_property(sprite,"scale",base_scale*(Vector2(1.08,0.9) if moving else Vector2.ONE),0.06*d)
+			motion.tween_property(sprite,"position",rest_position,0.14*d).set_trans(Tween.TRANS_QUAD)
+			motion.parallel().tween_property(sprite,"scale",base_scale,0.14*d)
+		"faint","sell":
+			dead=true
+			motion.tween_property(sprite,"scale",base_scale*(Vector2(1.15,0.18) if moving else Vector2.ONE),0.22*d)
+			motion.parallel().tween_property(sprite,"modulate:a",0.0,0.25*d)
+			motion.tween_callback(hide)
+		"defeat":
+			if effect_material:effect_material.set_shader_parameter("desaturate",0.45)
+			motion.tween_property(sprite,"position",rest_position+Vector2(0,6)*travel,0.2*d)
+			motion.parallel().tween_property(sprite,"rotation",rest_rotation+0.07*travel,0.2*d)
+			motion.tween_interval(0.25*d)
 		"victory":
-			sparkles(speed)
-			for i in 3:
-				motion.tween_property(sprite, "position:y", -25.0, 0.15 * duration).set_trans(Tween.TRANS_SINE)
-				motion.tween_property(sprite, "position:y", 0.0, 0.15 * duration).set_trans(Tween.TRANS_BOUNCE)
-	motion.tween_callback(func() -> void:
+			for i in 2:
+				motion.tween_property(sprite,"position",rest_position+Vector2(0,-20)*travel,0.15*d).set_trans(Tween.TRANS_SINE)
+				motion.tween_property(sprite,"position",rest_position,0.15*d).set_trans(Tween.TRANS_BOUNCE)
+		_:
+			var duration=juice.star_upgrade_duration if kind=="upgrade" else juice.merge_duration if kind=="merge" else 0.3
+			if kind=="revive":sprite.modulate.a=0.0
+			motion.tween_property(sprite,"scale",base_scale*(Vector2(1.2,1.2) if kind=="upgrade" else Vector2(1.1,0.92)) if moving else base_scale,duration*0.4*d)
+			motion.parallel().tween_property(sprite,"modulate",rest_tint,duration*0.4*d)
+			motion.tween_property(sprite,"scale",base_scale,duration*0.6*d).set_trans(Tween.TRANS_BACK)
+	if effect_material:
+		effect_motion=create_tween().set_parallel()
+		effect_motion.tween_property(effect_material,"shader_parameter/flash",0.0,juice.flash_duration*d)
+		effect_motion.tween_property(effect_material,"shader_parameter/glow",0.0,0.25*d)
+	motion.tween_callback(func():
 		if not dead:
-			sprite.position = Vector2.ZERO
-			sprite.scale = base_scale
-			sprite.rotation = 0
-			sprite.modulate = Color.WHITE
-		acting = false)
+			sprite.position=rest_position
+			sprite.scale=base_scale
+			sprite.rotation=rest_rotation
+			sprite.modulate=rest_tint
+		acting=false)
 
-func sparkles(speed: float) -> void:
-	for i in (3 if speed >= 4 else 6):
-		if particle_count >= 18: break
-		particle_count += 1
-		var dot: Polygon2D = Polygon2D.new()
-		dot.polygon = PackedVector2Array([Vector2(0,-5), Vector2(3,0), Vector2(0,5), Vector2(-3,0)])
-		dot.color = Color("eab85a")
-		add_child(dot)
-		var angle: float = float(i) * TAU / 6.0
-		dot.position = Vector2.from_angle(angle) * 25
-		var tween: Tween = create_tween().set_parallel()
-		tween.tween_property(dot, "position", Vector2.from_angle(angle) * 90, 0.45 / speed)
-		tween.tween_property(dot, "modulate:a", 0.0, 0.45 / speed)
-		tween.chain().tween_callback(func():
-			dot.queue_free()
-			particle_count -= 1)
+func sparkles(speed:float) -> void:
+	VFX.spawn(self,"sparkle_burst",rest_position,speed)
 
 func pulse_seal(id: String, speed: float) -> void:
 	for socket in seal_widget.get_children():

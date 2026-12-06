@@ -1,0 +1,73 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/history/history_statistics_row.gd" id="1"]
+
+[node name="StatisticsRow" type="HBoxContainer"]
+
+script = ExtResource("1")
+
+size_flags_horizontal = 3
+
+[node name="Value0" type="Label" parent="."]
+
+custom_minimum_size = Vector2(220,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value1" type="Label" parent="."]
+
+custom_minimum_size = Vector2(95,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value2" type="Label" parent="."]
+
+custom_minimum_size = Vector2(100,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value3" type="Label" parent="."]
+
+custom_minimum_size = Vector2(85,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value4" type="Label" parent="."]
+
+custom_minimum_size = Vector2(85,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value5" type="Label" parent="."]
+
+custom_minimum_size = Vector2(85,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value6" type="Label" parent="."]
+
+custom_minimum_size = Vector2(105,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15
+
+[node name="Value7" type="Label" parent="."]
+
+custom_minimum_size = Vector2(160,30)
+
+text = "—"
+
+theme_override_font_sizes/font_size = 15

@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://dhoplltm7e8w4"]
+
+[ext_resource type="Theme" uid="uid://bv36sd1scv33v" path="res://assets/ui/pastel_theme.tres" id="1"]
+[ext_resource type="Script" uid="uid://cppateeajsbl5" path="res://scripts/ui/editable_screen.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://d1pnrqrosows6" path="res://assets/ui/pastel/market.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+[ext_resource type="Script" uid="uid://cu4u6thfba5t" path="res://scripts/ui/feedback_layer.gd" id="5"]
+[ext_resource type="Script" uid="uid://f2dx77xvrema" path="res://scripts/ui/hover_button.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[node name="CapturePlacement" type="Control" unique_id=1573827829]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="." unique_id=1161213826]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundWash" type="ColorRect" parent="." unique_id=112382690]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.975, 0.94, 0.8)
+
+[node name="ResourceBar" parent="." unique_id=1854939082 instance=ExtResource("4")]
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 90.0
+
+[node name="Feedback" type="Control" parent="." unique_id=1106128703]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="ChooseSpoilsDestinationLabel1" type="Label" parent="." unique_id=394327614]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 125.0
+offset_right = 1180.0
+offset_bottom = 175.0
+theme_override_colors/font_color = Color(0.333, 0.263, 0.369, 1)
+theme_override_font_sizes/font_size = 30
+text = "Choose a home for your new friend"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="EmptySlotKeepMatchingPetMergeOtherPetConfi1" type="Label" parent="." unique_id=1206130555]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 185.0
+offset_right = 1180.0
+offset_bottom = 220.0
+theme_override_colors/font_color = Color(0.471, 0.424, 0.502, 1)
+theme_override_font_sizes/font_size = 18
+text = "Empty slot: keep · Matching pet: merge · Other pet: confirm replacement"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="Back1" type="Button" parent="." unique_id=1846502431]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 640.0
+offset_right = 740.0
+offset_bottom = 685.0
+mouse_default_cursor_shape = 2
+text = "Back"
+script = ExtResource("6")
+metadata/binding = true
+
+[node name="Relics" type="HBoxContainer" parent="." unique_id=122167787]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 665.0
+offset_right = 290.0
+offset_bottom = 697.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewRelic1" parent="Relics" unique_id=59392637 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewRelic2" parent="Relics" unique_id=299083643 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewRelic3" parent="Relics" unique_id=554175605 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="RelicCollection" parent="." unique_id=1253648243 instance=ExtResource("7")]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 656.0
+offset_right = 358.0
+offset_bottom = 704.0
+glyph = "6"
+metadata/binding = true
+
+[node name="Destinations" type="GridContainer" parent="." unique_id=1494471560]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 260.0
+offset_right = 1265.0
+offset_bottom = 540.0
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 70
+columns = 4
+
+[node name="Slot1" type="Button" parent="Destinations" unique_id=1271675358]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Active 1"
+script = ExtResource("6")
+
+[node name="Slot2" type="Button" parent="Destinations" unique_id=1644540118]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Active 2"
+script = ExtResource("6")
+
+[node name="Slot3" type="Button" parent="Destinations" unique_id=1416849951]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Active 3"
+script = ExtResource("6")
+
+[node name="Slot4" type="Button" parent="Destinations" unique_id=1846305461]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Active 4"
+script = ExtResource("6")
+
+[node name="Slot5" type="Button" parent="Destinations" unique_id=504139771]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Active 5"
+script = ExtResource("6")
+
+[node name="Slot6" type="Button" parent="Destinations" unique_id=651399602]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Reserve 1"
+script = ExtResource("6")
+
+[node name="Slot7" type="Button" parent="Destinations" unique_id=1423965870]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Reserve 2"
+script = ExtResource("6")
+
+[node name="Slot8" type="Button" parent="Destinations" unique_id=1308392286]
+custom_minimum_size = Vector2(270, 105)
+layout_mode = 2
+text = "Reserve 3"
+script = ExtResource("6")

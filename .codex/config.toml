@@ -10,4 +10,7 @@ args = [
   "full"
 ]
 startup_timeout_sec = 60
+
+[mcp_servers.godot-mcp.tools."scene.get_tree"]
+approval_mode = "approve"
 # godot-mcp: end managed Codex MCP server

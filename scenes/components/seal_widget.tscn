@@ -1,0 +1,31 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/seal_widget.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/seal_socket.tscn" id="2"]
+
+[node name="SealWidget" type="Control"]
+offset_left = -48
+offset_top = 79
+offset_right = 48
+offset_bottom = 111
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Tier1" parent="." instance=ExtResource("2")]
+offset_left = 0
+offset_top = 0
+offset_right = 32
+offset_bottom = 32
+
+[node name="Tier2" parent="." instance=ExtResource("2")]
+offset_left = 32
+offset_top = 0
+offset_right = 64
+offset_bottom = 32
+
+[node name="Tier3" parent="." instance=ExtResource("2")]
+offset_left = 64
+offset_top = 0
+offset_right = 96
+offset_bottom = 32

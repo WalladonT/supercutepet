@@ -1,0 +1,235 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/marketplace/marketplace_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="6"]
+
+[node name="Marketplace" type="Control"]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+grow_horizontal = 2
+
+grow_vertical = 2
+
+theme = ExtResource("1")
+
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+mouse_filter = 2
+
+texture = ExtResource("3")
+
+expand_mode = 1
+
+stretch_mode = 6
+
+[node name="Wash" type="ColorRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+mouse_filter = 2
+
+color = Color(1,0.98,0.95,0.68)
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+
+mouse_filter = 2
+
+script = ExtResource("5")
+
+[node name="Title" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 110
+
+offset_right = 790
+
+offset_bottom = 154
+
+mouse_filter = 2
+
+text = "Pet Marketplace · Tier I"
+
+theme_override_font_sizes/font_size = 28
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Allowances" type="Label" parent="."]
+
+offset_left = 800
+
+offset_top = 115
+
+offset_right = 1240
+
+offset_bottom = 155
+
+mouse_filter = 2
+
+text = "Register 1 · Purchase 1"
+
+theme_override_font_sizes/font_size = 18
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 1
+
+autowrap_mode = 3
+
+[node name="Empty" type="Label" parent="."]
+
+offset_left = 50
+
+offset_top = 235
+
+offset_right = 1230
+
+offset_bottom = 305
+
+mouse_filter = 2
+
+text = "No pets have been registered here yet. Your pet could be the first!"
+
+theme_override_font_sizes/font_size = 21
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 1
+
+autowrap_mode = 3
+
+[node name="OffersScroll" type="ScrollContainer" parent="."]
+
+offset_left = 30
+
+offset_top = 167
+
+offset_right = 1250
+
+offset_bottom = 447
+
+[node name="Offers" type="HBoxContainer" parent="OffersScroll"]
+
+size_flags_horizontal = 3
+
+alignment = 1
+
+theme_override_constants/separation = 18
+
+[node name="CrewTitle" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 455
+
+offset_right = 840
+
+offset_bottom = 485
+
+mouse_filter = 2
+
+text = "Choose an active pet to register"
+
+theme_override_font_sizes/font_size = 20
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Crew" type="HBoxContainer" parent="."]
+
+offset_left = 100
+
+offset_top = 490
+
+offset_right = 1180
+
+offset_bottom = 630
+
+theme_override_constants/separation = 20
+
+alignment = 1
+
+[node name="Message" type="Label" parent="."]
+
+offset_left = 40
+
+offset_top = 640
+
+offset_right = 740
+
+offset_bottom = 698
+
+mouse_filter = 2
+
+text = "Purchases share your next shop budget."
+
+theme_override_font_sizes/font_size = 16
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Register" type="Button" parent="."]
+
+offset_left = 750
+
+offset_top = 648
+
+offset_right = 965
+
+offset_bottom = 692
+
+text = "Register Pet"
+
+script = ExtResource("6")
+
+[node name="Continue" type="Button" parent="."]
+
+offset_left = 990
+
+offset_top = 648
+
+offset_right = 1235
+
+offset_bottom = 692
+
+text = "Continue Run"
+
+script = ExtResource("6")

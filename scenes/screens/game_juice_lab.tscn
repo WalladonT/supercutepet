@@ -1,0 +1,345 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/presentation/game_juice_lab.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/market.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="6"]
+
+[ext_resource type="Texture2D" path="res://assets/seals/seal_tier_3_gold.png" id="7"]
+
+[node name="game_juice_lab" type="Control"]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+theme = ExtResource("1")
+
+script = ExtResource("2")
+
+[node name="Background" type="TextureRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+texture = ExtResource("3")
+
+expand_mode = 1
+
+stretch_mode = 6
+
+mouse_filter = 2
+
+[node name="Wash" type="ColorRect" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+color = Color(1,0.97,0.94,0.87)
+
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+
+script = ExtResource("5")
+
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="."]
+
+offset_left = 50
+
+offset_top = 110
+
+offset_right = 950
+
+offset_bottom = 160
+
+mouse_filter = 2
+
+text = "Game Juice Lab · Development"
+
+theme_override_font_sizes/font_size = 30
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="."]
+
+offset_left = 1100
+
+offset_top = 115
+
+offset_right = 1230
+
+offset_bottom = 157
+
+text = "Back"
+
+[node name="Help" type="Label" parent="."]
+
+offset_left = 50
+
+offset_top = 165
+
+offset_right = 1210
+
+offset_bottom = 207
+
+mouse_filter = 2
+
+text = "Shared effects and animation components. Sample previews never change runs or history."
+
+theme_override_font_sizes/font_size = 16
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Pets" type="OptionButton" parent="."]
+
+offset_left = 80
+
+offset_top = 225
+
+offset_right = 300
+
+offset_bottom = 265
+
+[node name="Speed" type="OptionButton" parent="."]
+
+offset_left = 320
+
+offset_top = 225
+
+offset_right = 430
+
+offset_bottom = 265
+
+item_count = 3
+
+item_0/text = "1×"
+
+item_1/text = "2×"
+
+item_2/text = "4×"
+
+[node name="Reduced" type="CheckButton" parent="."]
+
+offset_left = 80
+
+offset_top = 280
+
+offset_right = 440
+
+offset_bottom = 320
+
+text = "Preview reduced motion"
+
+[node name="Pet" parent="." instance=ExtResource("6")]
+
+position = Vector2(240, 430)
+
+[node name="Target" parent="." instance=ExtResource("6")]
+
+position = Vector2(510, 430)
+
+[node name="Relic" type="TextureRect" parent="."]
+
+offset_left = 80
+
+offset_top = 570
+
+offset_right = 122
+
+offset_bottom = 612
+
+texture = ExtResource("7")
+
+expand_mode = 1
+
+stretch_mode = 5
+
+[node name="RelicLabel" type="Label" parent="."]
+
+offset_left = 135
+
+offset_top = 575
+
+offset_right = 475
+
+offset_bottom = 610
+
+mouse_filter = 2
+
+text = "Relic activation preview"
+
+theme_override_font_sizes/font_size = 16
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3
+
+[node name="Actions" type="GridContainer" parent="."]
+
+offset_left = 680
+
+offset_top = 220
+
+offset_right = 1225
+
+offset_bottom = 630
+
+columns = 2
+
+theme_override_constants/h_separation = 12
+
+theme_override_constants/v_separation = 8
+
+[node name="Action0" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Idle"
+
+[node name="Action1" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Attack"
+
+[node name="Action2" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Light damage"
+
+[node name="Action3" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Heavy damage"
+
+[node name="Action4" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Heal"
+
+[node name="Action5" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "ATK buff"
+
+[node name="Action6" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "HP buff"
+
+[node name="Action7" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Shield"
+
+[node name="Action8" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Faint"
+
+[node name="Action9" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Revive"
+
+[node name="Action10" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Merge"
+
+[node name="Action11" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Star upgrade"
+
+[node name="Action12" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Seal equip"
+
+[node name="Action13" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Relic activation"
+
+[node name="Action14" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Freeze"
+
+[node name="Action15" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Victory"
+
+[node name="Action16" type="Button" parent="Actions"]
+
+custom_minimum_size = Vector2(255,38)
+
+text = "Defeat"
+
+[node name="State" type="Label" parent="."]
+
+offset_left = 50
+
+offset_top = 665
+
+offset_right = 1230
+
+offset_bottom = 695
+
+mouse_filter = 2
+
+text = "Choose an effect to preview."
+
+theme_override_font_sizes/font_size = 16
+
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+
+horizontal_alignment = 0
+
+autowrap_mode = 3

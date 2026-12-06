@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "balance_revision": "4",
+  "game_version": "0.1.0",
+  "display_name": "Past Self",
+  "development_ui": true,
+  "ghost_matchmaking": {
+    "enabled": true,
+    "allow_nearby_rounds": true,
+    "maximum_round_difference": 1,
+    "avoid_repeat_opponents": true,
+    "allow_premade_fallback": true,
+    "maximum_ghosts_per_round": 100,
+    "maximum_total_ghosts": 2000,
+    "maximum_run_history": 100
+  },
+  "ghost_statistics": {
+    "enabled": true,
+    "track_balance_revision": true,
+    "minimum_sample_size": 5
+  }
+}

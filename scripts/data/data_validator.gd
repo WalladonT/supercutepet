@@ -152,6 +152,12 @@ static func validate(bundle: Dictionary, check_assets: bool = true) -> Dictionar
 		if absf(total-100)>0.001: errors.append("relic_rewards.progression: weights must total 100%")
 	if bundle.relic_rewards.progression[0].battle != 1: errors.append("relic_rewards.progression: start at battle 1")
 	var seen_retirements: Array = []
+	var market:Dictionary=bundle.balance.marketplace
+	var last_market:int=0
+	for win in market.victory_milestones:
+		if win<=last_market or win>=bundle.balance.required_wins:errors.append("marketplace milestones must be ascending, unique and below run completion")
+		last_market=int(win)
+	if market.maximum_listing_price<market.minimum_listing_price or market.maximum_listing_price>bundle.balance.maximum_gold_capacity or market.default_listing_price<market.minimum_listing_price or market.default_listing_price>market.maximum_listing_price:errors.append("marketplace listing price range/default must fit gold capacity")
 	for win in bundle.balance.chaos.retirement_milestones:
 		if win >= bundle.balance.required_wins or win in seen_retirements: errors.append("chaos.retirement_milestones: unique milestones below maximum wins required")
 		seen_retirements.append(win)

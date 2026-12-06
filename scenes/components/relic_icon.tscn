@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/seals/seal_tier_1_gray.png" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/relic_icon.gd" id="2"]
+
+[node name="RelicIcon" type="TextureRect"]
+offset_left = 0
+offset_top = 0
+offset_right = 32
+offset_bottom = 32
+texture = ExtResource("1")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("2")

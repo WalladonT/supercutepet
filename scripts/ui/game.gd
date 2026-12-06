@@ -9,7 +9,7 @@ const SealSocket = preload("res://scripts/ui/seal_socket.gd")
 const Catalog = preload("res://scripts/core/catalog.gd")
 const Seals = preload("res://scripts/core/seals.gd")
 var pending_dialog: ConfirmationDialog
-const Run = preload("res://scripts/core/chaos_run.gd")
+const Run = preload("res://scripts/core/marketplace_run.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 const DropZone = preload("res://scripts/ui/pet_drop_zone.gd")
 const Actor = preload("res://scripts/pets/pet_actor.gd")
@@ -17,11 +17,14 @@ const INK = Color("55435e")
 const MUTED = Color("786c80")
 const PINK = Color("ee9eae")
 const MINT = Color("badcc8")
+var history_root:String="user://history"
+var development_build:bool=OS.is_debug_build()
 var run = Run.new()
 var selected: int = -1
 var move_source: int = -1
 var drag_payload: Dictionary = {}
 var drop_zones: Array = []
+@export var screen_overrides: Dictionary[String, PackedScene] = {}
 var screen: Control
 var actors: Dictionary = {}
 var speed: float = 1.0
@@ -30,6 +33,11 @@ var battle_log: RichTextLabel
 var playback_id: int = 0
 var notice: String = "Choose your first little champion."
 var relic_error: String = ""
+const Feel=preload("res://scripts/presentation/presentation_settings.gd")
+const VFX=preload("res://scripts/presentation/vfx_library.gd")
+const Presentation=preload("res://scripts/presentation/combat_presentation.gd")
+var action_origin:Vector2=Vector2.ZERO
+var shake_motion:Tween
 const Feedback = preload("res://scripts/ui/feedback_layer.gd")
 var feedback: Control
 var relic_icons: Dictionary = {}
@@ -38,322 +46,265 @@ var shop_checkpoint: Dictionary = {}
 
 
 func _ready() -> void:
+	Feel.load_preferences()
 	music.name = "GameMusic"
 	add_child(music)
-	theme = preload("res://assets/ui/pastel_theme.tres")
 	show_menu()
 
-func box(color: Color, radius: int = 22, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
-	return preload("res://scripts/ui/ui_style.gd").box(color,radius,border)
-
-func clear_screen(backdrop: String = "market", veil: float = 0.8) -> void:
-	playback_id += 1
+func clear_screen(scene_id: String) -> void:
+	playback_id+=1
 	if is_instance_valid(screen):
 		remove_child(screen)
 		screen.queue_free()
 	actors.clear()
 	relic_icons.clear()
 	drop_zones.clear()
-	screen = Control.new()
-	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var packed:PackedScene=screen_overrides.get(scene_id,load("res://scenes/screens/"+scene_id+".tscn"))
+	screen=packed.instantiate()
 	add_child(screen)
-	var backdrop_image := TextureRect.new()
-	backdrop_image.name = "PastelBackground"
-	backdrop_image.texture = load("res://assets/ui/pastel/"+backdrop+".png")
-	backdrop_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backdrop_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(backdrop_image)
-	var wash := ColorRect.new()
-	wash.color = Color(1.0,0.975,0.94,veil)
-	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(wash)
-	panel(Rect2(28,20,1224,70),Color.TRANSPARENT,24)
-	label("SUPER CUTE PET", Rect2(48, 33, 400, 28), 21)
-	feedback = Feedback.new()
-	screen.add_child(feedback)
-	var sound := round_action("Sound",Vector2(408,28),"♪",func():
+	feedback=screen.get_node("Feedback")
+	var sound=screen.get_node("ResourceBar/SoundToggle")
+	sound.active=music.muted
+	sound.glyph="×" if music.muted else "♪"
+	sound.tooltip_text="Unmute sound" if music.muted else "Mute sound"
+	sound.pressed.connect(func():
 		music.set_muted(not music.muted)
-		var control = screen.get_node_or_null("SoundToggle")
-		if control:
-			control.active = music.muted
-			control.glyph = "×" if music.muted else "♪"
-			control.tooltip_text = "Unmute sound" if music.muted else "Mute sound"
-			control.queue_redraw())
-	sound.name = "SoundToggle"
-	sound.active = music.muted
-	sound.glyph = "×" if music.muted else "♪"
-	sound.tooltip_text = "Unmute sound" if music.muted else "Mute sound"
+		sound.active=music.muted
+		sound.glyph="×" if music.muted else "♪"
+		sound.tooltip_text="Unmute sound" if music.muted else "Mute sound"
+		sound.queue_redraw())
 
-func panel(rect: Rect2, color: Color, radius: int = 22, border: Color = Color.TRANSPARENT) -> Panel:
-	var p: Panel = Panel.new()
-	p.position = rect.position
-	p.size = rect.size
-	p.add_theme_stylebox_override("panel", box(color, radius, border))
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(p)
-	return p
+func bind_node(id: String) -> Control:
+	var node:Control=screen.find_child(id,true,false)
+	assert(node!=null,"Missing scene binding: "+id)
+	node.show()
+	return node
+func bind_label(id: String,value: Variant=null) -> Label:
+	var node:Label=bind_node(id)
+	if value!=null: node.text=str(value)
+	return node
+func bind_button(id: String,action: Callable,disabled: bool=false,value: Variant=null) -> Button:
+	var node:Button=bind_node(id)
+	if value!=null: node.text=str(value)
+	node.disabled=disabled
+	node.pressed.connect(action)
+	return node
+func bind_round(id: String,action: Callable,disabled: bool=false,title: String="") -> Button:
+	var node:Button=bind_button(id,action,disabled)
+	node.tooltip_text=title
+	node.set_meta("action_label",title)
+	return node
+func bind_pet(id: String,data: Dictionary,mirrored: bool=false) -> PetActor:
+	var actor:PetActor=screen.find_child(id,true,false)
+	actor.show()
+	actor.setup(data,actor.position,mirrored)
+	return actor
 
-func label(text: String, rect: Rect2, font_size: int = 18, color: Color = INK, centered: bool = false) -> Label:
-	var l: Label = Label.new()
-	l.position = rect.position
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.clip_text = false
-	if centered: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(l)
-	l.text = text
-	l.size = Vector2(rect.size.x, maxf(rect.size.y, font_size * 1.5))
-	return l
-
-func button(text: String, rect: Rect2, action: Callable, disabled: bool = false, tint: Color = Color.TRANSPARENT) -> Button:
-	var b: Button = preload("res://scripts/ui/hover_button.gd").new()
-	b.text = text
-	b.position = rect.position
-	b.size = rect.size
-	b.disabled = disabled
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if tint != Color.TRANSPARENT: b.add_theme_stylebox_override("normal", box(tint, 14))
-	if rect.size.y <= 31:
-		b.add_theme_font_size_override("font_size", 13)
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			var compact: StyleBoxFlat = theme.get_stylebox(state, "Button").duplicate()
-			compact.content_margin_top = 4
-			compact.content_margin_bottom = 4
-			b.add_theme_stylebox_override(state, compact)
-	b.pressed.connect(func(): music.cue("click"))
-	b.pressed.connect(action)
-	screen.add_child(b)
-	return b
-
-func pet_actor(p: Dictionary, at: Vector2, enemy: bool, width: float) -> PetActor:
-	var actor: PetActor = Actor.new()
+func pet_actor(p: Dictionary,at: Vector2,enemy: bool,width: float) -> PetActor:
+	# Only transient sold-pet feedback uses a new display. Its position follows the event.
+	var actor:PetActor=load("res://scenes/components/pet_display.tscn").instantiate()
 	screen.add_child(actor)
-	actor.setup(p, at, enemy, width)
+	actor.position=at
+	actor.get_node("Motion").scale*=width/110.0
+	actor.get_node("Selection").scale*=width/110.0
+	actor.setup(p,actor.position,enemy)
 	return actor
 
 func save() -> void:
 	if not run.save_run(): notice = "Save failed. Check that the user data folder is writable."
+	elif run is Run and run.history_warning!="": notice=run.history_warning
+
+func development_history_enabled() -> bool:
+	return OS.is_debug_build() and preload("res://scripts/history/history_settings.gd").development_enabled(development_build)
+
+func show_run_history() -> void:
+	clear_screen("run_history")
+	screen.bind(self)
+
+func show_ghost_history() -> void:
+	if not development_history_enabled():
+		show_menu()
+		return
+	clear_screen("ghost_history")
+	screen.bind(self)
+
+func show_presentation_settings() -> void:
+	clear_screen("presentation_settings")
+	screen.bind(self)
+
+func show_juice_lab() -> void:
+	if not OS.is_debug_build() or not development_build:
+		show_menu()
+		return
+	clear_screen("game_juice_lab")
+	screen.bind(self)
 
 func show_menu() -> void:
 	music.stop()
 	if not Repo.attempted: Repo.load_disk()
-	clear_screen()
+	clear_screen("main_menu")
 	if not Repo.errors.is_empty():
-		label("Game data needs attention",Rect2(90,130,1000,60),32)
-		label("\n".join(Repo.errors.slice(0,12)),Rect2(90,210,1080,350),17)
-		button("Reload data",Rect2(90,600,220,48),func() -> void:
+		clear_screen("data_error")
+		bind_label("GameDataNeedsAttention1")
+		bind_label("ShowMenuLabel1","\n".join(Repo.errors.slice(0,12)))
+		bind_button("ReloadData1",func() -> void:
 			Repo.load_disk()
-			show_menu())
+			show_menu(),false)
 		return
 	if OS.is_debug_build():
-		button("Reload data",Rect2(1050,35,180,40),func() -> void:
+		bind_button("ReloadData2",func() -> void:
 			Repo.load_disk()
 			# Discard in-memory run; Continue reloads a validated saved checkpoint.
 			run = Run.new()
-			show_menu()).tooltip_text = "Reload validated JSON at the menu only. Saved checkpoints are preserved."
+			show_menu(),false).tooltip_text = "Reload validated JSON at the menu only. Saved checkpoints are preserved."
 
-	label("Small friends.\nGrand adventures.", Rect2(85, 144, 560, 140), 47)
-	label("Build a %d-pet crew, discover permanent Seal combos,\nand bounce your way to %d victories." % [Run.TEAM_SIZE,Repo.balance("required_wins")], Rect2(90, 315, 530, 80), 23, MUTED)
-	button("Play a new run", Rect2(90, 433, 320, 56), start_run, false, MINT)
+	bind_label("MenuHeading")
+	bind_label("MenuSubtitle","Build a %d-pet crew, discover permanent Seal combos,\nand bounce your way to %d victories." % [Run.TEAM_SIZE,Repo.balance("required_wins")])
+	bind_button("NewRunButton",start_run,false)
 	var saved: PetRun = Run.new()
+	saved.history_root=history_root
 	var exists: bool = saved.load_run()
+	if saved.repository().error!="":
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",saved.repository().error)
+		screen.get_node("NewRunButton").disabled=true
+	if saved.history_warning!="": screen.get_node("NewRunButton").disabled=true
+	if run is Run and run.history_warning!="":
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",run.history_warning)
+	elif saved.history_warning!="":
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",saved.history_warning)
 	if not exists and FileAccess.file_exists(Run.SAVE_PATH):
-		label("Saved run is incompatible with current data.\nRestore previous balance or content IDs to continue.", Rect2(90,620,530,55), 15, MUTED)
-	button("Continue run", Rect2(90, 504, 320, 50), func() -> void:
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1")
+	bind_button("ContinueButton",func() -> void:
 		run = saved
 		selected = 0 if not run.occupied().is_empty() else -1
 		if not run.rewards.is_empty(): show_rewards()
 		elif run.phase == "battle": begin_battle()
 		elif run.phase == "shop": show_shop()
-		else: show_results(), not exists)
-	button("Quit", Rect2(90, 569, 150, 45), func() -> void: get_tree().quit())
-	panel(Rect2(650, 132, 540, 475), Color("e8e6f2"), 60)
-	pet_actor(Catalog.pet("dragon", "menu_dragon"), Vector2(920, 306), false, 320).decorative()
-	pet_actor(Catalog.pet("bunny", "menu_bunny"), Vector2(768, 465), false, 205).decorative()
-	pet_actor(Catalog.pet("turtle", "menu_turtle"), Vector2(1080, 480), false, 220).decorative()
-	label("%d PETS  /  %d SEALS  /  ENDLESS CUDDLES" % [Catalog.PETS.size(),Seals.DATA.size()], Rect2(690, 626, 490, 30), 16, MUTED, true)
+		elif run.phase == "marketplace": show_marketplace()
+		else: show_results(),not exists)
+	bind_button("PresentationSettings",show_presentation_settings)
+	if OS.is_debug_build() and development_build:bind_button("JuiceLab",show_juice_lab)
+	bind_button("RunHistoryButton",show_run_history)
+	if OS.is_debug_build() and development_build:bind_button("MarketplaceHistory",show_marketplace_history)
+	if development_history_enabled(): bind_button("GhostHistoryButton",show_ghost_history)
+	bind_button("QuitButton",func() -> void: get_tree().quit(),false)
+	bind_node("PetBackdrop")
+	bind_pet("DragonPreview",Catalog.pet("dragon", "menu_dragon"),false).decorative()
+	bind_pet("BunnyPreview",Catalog.pet("bunny", "menu_bunny"),false).decorative()
+	bind_pet("TurtlePreview",Catalog.pet("turtle", "menu_turtle"),false).decorative()
+	bind_label("ContentSummary","%d PETS  /  %d SEALS  /  ENDLESS CUDDLES" % [Catalog.PETS.size(),Seals.DATA.size()])
 
 func start_run() -> void:
+	if not run.repository().recover():
+		notice=run.repository().error
+		return
+	# Do not discard durable history requests when replacing the active run.
+	var previous=Run.new()
+	previous.history_root=history_root
+	if previous.load_run() and not previous.history_state.outbox.is_empty():
+		run=previous
+		notice=previous.history_warning
+		show_menu()
+		return
+	run.history_root=history_root
 	run.new_run()
 	selected = -1
 	notice = "Welcome! Buy up to five pets. Slot 1 leads the charge."
 	save()
 	show_shop()
 
-func art(id: String, rect: Rect2) -> TextureRect:
-	var image := TextureRect.new()
-	image.texture = load("res://assets/ui/pastel/"+id+".tres")
-	if id in ["shop","battle"]:
-		var cutout := ShaderMaterial.new()
-		cutout.shader = preload("res://assets/ui/art_cutout.gdshader")
-		image.material = cutout
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	image.position = rect.position
-	image.size = rect.size
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(image)
-	return image
-
-func round_action(title: String, at: Vector2, glyph: String, action: Callable, disabled: bool = false, image: String = "", active: bool = false) -> Button:
-	var control = preload("res://scripts/ui/round_button.gd").new()
-	control.position = at
-	control.size = Vector2(48,48)
-	control.glyph = glyph
-	control.active = active
-	control.disabled = disabled
-	control.tooltip_text = title
-	control.set_meta("action_label",title)
-	if image != "": control.artwork = load("res://assets/ui/pastel/"+image+".tres")
-	control.pressed.connect(func(): music.cue("click"))
-	control.pressed.connect(action)
-	screen.add_child(control)
-	return control
-
 func hud() -> void:
-	var round_badge := art("round",Rect2(505,24,105,53))
+	var round_badge := bind_node("Round1")
 	round_badge.mouse_filter = Control.MOUSE_FILTER_PASS
 	round_badge.tooltip_text = "Completed battles: %d" % run.battles
-	label(str(run.battles+1 if run.phase=="shop" else maxi(1,run.battles)),Rect2(622,40,70,35),21)
-	art("trophy",Rect2(735,29,42,42))
-	label("%d / %d" % [run.wins,Repo.balance("required_wins")],Rect2(787,40,120,35),21)
-	art("heart",Rect2(922,29,42,42))
-	label("%d / %d" % [run.hearts,Repo.balance("starting_hearts")],Rect2(974,40,100,35),21)
-	art("coin",Rect2(1100,29,42,42))
-	label(str(run.gold),Rect2(1154,40,75,35),21,Color("a67c35"))
+	bind_label("RoundValue",str(run.battles+1 if run.phase=="shop" else maxi(1,run.battles)))
+	bind_node("Trophy1")
+	bind_label("WinsValue","%d / %d" % [run.wins,Repo.balance("required_wins")])
+	bind_node("Heart1")
+	bind_label("HeartsValue","%d / %d" % [run.hearts,Repo.balance("starting_hearts")])
+	bind_node("Coin1")
+	bind_label("GoldValue",str(run.gold))
 
 func show_shop() -> void:
+	if run.phase=="marketplace":
+		show_marketplace()
+		return
 	if not run.rewards.is_empty():
 		show_rewards()
 		return
 	music.play_track("shop")
-	clear_screen("market",0.0)
-	panel(Rect2(28,177,1224,136),Color.TRANSPARENT,24)
-	panel(Rect2(28,321,1224,242),Color.TRANSPARENT,28)
-	panel(Rect2(48,564,660,90),Color.TRANSPARENT,22)
-	panel(Rect2(257,105,995,62),Color.TRANSPARENT,22)
+	clear_screen("shop_screen")
+	bind_node("ShopPanel")
+	bind_node("TeamPanel")
+	bind_node("ReservePanel")
+	bind_node("ShopControlsPanel")
 	hud()
-	art("shop",Rect2(48,97,170,85))
+	bind_node("ShopBanner")
 	shop_controls()
 	var reroll_cost: int = run.cost_quote("reroll",int(Repo.balance("reroll_cost"))).amount
-	round_action("Reroll · %d gold" % reroll_cost,Vector2(1168,105),"",func():
-		if run.reroll(): finish_shop_action("Fresh finds for your friends."),run.gold < reroll_cost or run.shop_frozen,"reroll").tooltip_text = "Unfreeze before rerolling." if run.shop_frozen else "Reroll\n"+run.price_description("reroll",int(Repo.balance("reroll_cost")))
+	bind_round("RerollButton",func():
+		if run.reroll(): finish_shop_action("Fresh finds for your friends."),run.gold < reroll_cost or run.shop_frozen,"Reroll · %d gold" % reroll_cost).tooltip_text = "Unfreeze before rerolling." if run.shop_frozen else "Reroll\n"+run.price_description("reroll",int(Repo.balance("reroll_cost")))
 	for i in run.offers.size(): offer_card(i)
-	label("Your cuddle crew", Rect2(48, 320, 350, 35), 25)
+	bind_label("TeamHeading")
 	for i in Run.TEAM_SIZE: party_card(i)
 	for i in range(Run.TEAM_SIZE,run.roster_size()): reserve_card(i)
 	inventory_bar()
 	relic_bar()
-	var toast: Label = label(notice, Rect2(750,555,460,24), 13, MUTED)
+	var toast: Label = bind_label("NoticeLabel",notice)
 	var fade := toast.create_tween()
 	fade.tween_interval(4.0)
 	fade.tween_property(toast,"modulate:a",0.0,0.4)
-	round_action("Menu",Vector2(875,641),"‹",show_menu)
-	var battle_button := button("", Rect2(949, 626, 279, 82), begin_battle, run.occupied().is_empty(), Color.TRANSPARENT)
+	bind_round("MenuButton",show_menu,false,"Menu")
+	var battle_button := bind_button("BattleButton",begin_battle,run.occupied().is_empty())
 	battle_button.set_meta("action_label","Let's battle!  →")
 	battle_button.tooltip_text = "Drag a pet into your crew first." if battle_button.disabled else "Battle with this formation"
-	for state in ["normal","hover","pressed","disabled"]: battle_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	var banner := art("battle",Rect2(0,0,279,82))
-	screen.remove_child(banner)
-	battle_button.add_child(banner)
+	var banner := bind_node("BattleBanner")
 	if battle_button.disabled: banner.modulate = Color(0.65,0.65,0.65,0.5)
 	shop_checkpoint = run.save_data().duplicate(true)
-	shop_snapshot = {"team":run.team.duplicate(true),"gold":run.gold,"counts":run.shop_executor.counts.duplicate(true)}
-	if run.upgraded_uid != "" and actors.has(run.upgraded_uid):
-		actors[run.upgraded_uid].animate("upgrade", 1.0)
-		run.upgraded_uid = ""
+	shop_snapshot = {"team":run.team.duplicate(true),"gold":run.gold,"counts":run.shop_executor.counts.duplicate(true),"offers":run.offers.duplicate(true),"level":run.shop_level,"frozen":run.shop_frozen}
+	run.upgraded_uid=""
 
 func shop_controls() -> void:
-	label("SHOP %d / %d" % [run.shop_level,Repo.levels()],Rect2(310,119,150,28),18)
+	bind_label("ShopLevelLabel","SHOP %d / %d" % [run.shop_level,Repo.levels()])
 	var cost: int = run.upgrade_cost()
-	var upgrade := round_action("Max Level" if run.shop_level == Repo.levels() else "Level %d · %d gold" % [run.shop_level+1,cost],Vector2(700,105),"↑",func():
+	var upgrade := bind_round("UpgradeButton",func():
 		run.upgrade_shop()
-		finish_shop_action(run.message),run.upgrade_error() != "")
+		finish_shop_action(run.message),run.upgrade_error() != "","Max Level" if run.shop_level == Repo.levels() else "Level %d · %d gold" % [run.shop_level+1,cost])
 	upgrade.tooltip_text = "Upgrade shop\n"+(run.upgrade_error() if run.upgrade_error() != "" else "Add one offer and unlock higher tiers.\nCost: %d gold" % cost)
-	round_action("❄ Frozen" if run.shop_frozen else "❄ Freeze",Vector2(946,105),"",func():
+	bind_round("FreezeButton",func():
 		run.toggle_freeze()
-		finish_shop_action(run.message),false,"freeze",run.shop_frozen).tooltip_text = "Unfreeze shop" if run.shop_frozen else "Freeze for free: preserve unsold offers for the next shop."
-	label("FROZEN" if run.shop_frozen else "Freeze",Rect2(855,119,85,24),16,MUTED,true)
-
-func zone(rect: Rect2, type: String, index: int, tooltip: String = "") -> Panel:
-	var z: Panel = DropZone.new()
-	z.game = self
-	z.source_type = type
-	z.index = index
-	z.position = rect.position
-	z.size = rect.size
-	z.tooltip_text = tooltip
-	z.mouse_default_cursor_shape = Control.CURSOR_DRAG
-	z.add_theme_stylebox_override("panel", box(Color(0,0,0,0), 16))
-	screen.add_child(z)
-	Info.enable_focus(z)
-	if type == "team": drop_zones.append(z)
-	return z
+		finish_shop_action(run.message),false,"❄ Frozen" if run.shop_frozen else "❄ Freeze").tooltip_text = "Unfreeze shop" if run.shop_frozen else "Freeze for free: preserve unsold offers for the next shop."
+	var freeze=screen.get_node("FreezeButton")
+	freeze.active=run.shop_frozen
+	freeze.queue_redraw()
+	bind_label("FreezeLabel","FROZEN" if run.shop_frozen else "Freeze")
 
 func offer_card(i: int) -> void:
-	var cell: float = 150.0
-	var count: int = maxi(run.shop_capacity(),run.offers.size())
-	var x: float = 640.0 - count * cell * 0.5 + i * cell
-	var offer: Dictionary = run.offers[i]
-	if offer.is_empty():
-		return
-	var is_pet: bool = offer.type == "pet"
-	var entry: Dictionary = Catalog.PETS[offer.id] if is_pet else Seals.DATA[offer.id]
-	if is_pet:
-		var actor: PetActor = pet_actor(Catalog.pet(offer.id, "offer_%d" % i), Vector2(x + cell * 0.5, 237), false, 88)
-		actor.stars.position.y = -63
-		actor.seal_widget.hide()
-	else:
-		var socket := SealSocket.new()
-		screen.add_child(socket)
-		socket.position = Vector2(x+(cell-70)*0.5,206)
-		socket.size = Vector2(70,70)
-		socket.setup(offer.id,int(entry.tier)-1,"Shop offer")
-		pass # Detailed Seal names live in the hover panel.
-	if run.shop_frozen: label("❄", Rect2(x + cell - 27, 177, 24, 24), 16, Color("6b99ac"))
-	var priced_offer: Dictionary = offer.duplicate(true)
-	priced_offer.price = run.offer_price(i)
-	zone(Rect2(x, 176, cell - 10, 134), "offer", i, Info.offer(priced_offer,run.team) + "\n" + run.price_description(offer.type,int(offer.get("price",3))))
+	var offer=load("res://scenes/components/shop_offer.tscn").instantiate()
+	screen.get_node("OffersCenter/Offers").add_child(offer)
+	offer.bind(self,i)
 
 func party_card(i: int) -> void:
-	var x: float = 48 + (Run.TEAM_SIZE - 1 - i) * (1190.0 / Run.TEAM_SIZE)
-
-	if i == 0: label("◂",Rect2(x+12,376,25,20),12,MUTED)
-	if not run.has_pet(i):
-		label("+", Rect2(x+70, 426, 90, 40), 25, Color("a9b9ac"), true)
-		zone(Rect2(x, 365, 228, 200), "team", i,"Empty slot %d. Drag a pet here. Slot 1 (right) leads battle." % [i+1])
-		return
-	var p: Dictionary = run.team[i]
-	var actor: PetActor = pet_actor(p, Vector2(x+114, 454), false, 110)
-	actor.set_selected(selected == i)
-	actors[p.uid] = actor
-	zone(Rect2(x, 365, 228, 160), "team", i, Info.pet(p) + "\n\nSlot %d • Drag to move, swap, or merge." % [i+1])
-	# Keep the star hit area above the broad pet drag zone.
-	screen.move_child(actor,screen.get_child_count()-1)
+	screen.get_node("Active%d" % (i+1)).bind(self,i)
 
 func inventory_bar() -> void:
 	if not run.has_pet(selected): return
-	round_action("Move",Vector2(834,575),"↔",func() -> void:
+	bind_round("MoveButton",func() -> void:
 		move_source = selected
 		notice = "Choose a destination."
-		show_shop()).tooltip_text = "Move selected pet: click a destination to swap or merge."
-	round_action("Inspect",Vector2(896,575),"i",func() -> void:
-		var dialog := AcceptDialog.new()
+		show_shop(),false,"Move").tooltip_text = "Move selected pet: click a destination to swap or merge."
+	bind_round("InspectButton",func() -> void:
+		var dialog = load("res://scenes/components/info_dialog.tscn").instantiate()
 		dialog.title = Catalog.PETS[run.team[selected].kind].name
-		dialog.dialog_autowrap = true
-		dialog.dialog_text = Info.pet(run.team[selected])
+		var details=load("res://scenes/components/details_text.tscn").instantiate()
+		details.text=Info.pet(run.team[selected])
+		dialog.get_node("Scroll/Rows").add_child(details)
 		screen.add_child(dialog)
-		dialog.popup_centered(Vector2i(540,420)))
-	round_action("Sell +%d" % Repo.balance("sell_refund"),Vector2(1172,575),"−",func() -> void:
+		dialog.popup_centered(),false,"Inspect")
+	bind_round("SellButton",func() -> void:
 		run.sell(selected)
 		selected = -1
-		finish_shop_action(run.message)).tooltip_text = "Sell selected pet for 1 gold; its Seals are consumed."
+		finish_shop_action(run.message),false,"Sell +%d" % Repo.balance("sell_refund")).tooltip_text = "Sell selected pet for 1 gold; its Seals are consumed."
 
 func transaction_state() -> String:
 	return JSON.stringify([run.team, run.offers, run.gold, run.phase])
@@ -361,20 +312,17 @@ func transaction_state() -> String:
 func confirm_merge(source: int, target: int) -> void:
 	var before: String = transaction_state()
 	var choices: Dictionary = {}
-	pending_dialog = ConfirmationDialog.new()
+	pending_dialog = load("res://scenes/components/seal_conflict.tscn").instantiate()
 	pending_dialog.title = "Choose which Seals to keep"
 	pending_dialog.ok_button_text = "Confirm merge"
 	pending_dialog.get_ok_button().disabled = true
 	screen.add_child(pending_dialog)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 15)
-	pending_dialog.add_child(column)
-	var note: Label = Label.new()
-	note.text = "Keep one Seal per conflicting tier. Other Seals are consumed.\nCancel leaves both pets unchanged."
-	column.add_child(note)
+	var column: VBoxContainer = pending_dialog.get_node("Rows")
 	var conflicts: Array = Seals.conflicts(run.team[source], run.team[target])
 	for tier in conflicts:
-		var select: OptionButton = OptionButton.new()
+		var row=load("res://scenes/components/seal_choice.tscn").instantiate()
+		column.add_child(row)
+		var select: OptionButton = row.get_node("Picker")
 		select.add_item("Tier %s — choose a Seal" % Seals.ROMAN[tier])
 		select.set_item_disabled(0, true)
 		var ids: Array = [Seals.slots(run.team[target])[tier], Seals.slots(run.team[source])[tier]]
@@ -385,23 +333,22 @@ func confirm_merge(source: int, target: int) -> void:
 		select.item_selected.connect(func(index: int) -> void:
 			choices[tier] = ids[index-1]
 			pending_dialog.get_ok_button().disabled = choices.size() != conflicts.size())
-		column.add_child(select)
-		var effects: Label = Label.new()
-		effects.custom_minimum_size.x = 600
-		effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		effects.add_theme_font_size_override("font_size", 13)
+		var effects: Label = row.get_node("Description")
 		effects.text = "%s: %s\n%s: %s" % [Seals.DATA[ids[0]].name, Seals.DATA[ids[0]].description, Seals.DATA[ids[1]].name, Seals.DATA[ids[1]].description]
-		column.add_child(effects)
 	pending_dialog.confirmed.connect(func() -> void:
 		if before != transaction_state():
 			finish_shop_action("The team changed. Review this merge again.")
 			return
 		if run.drop_pet(source, target, choices): selected = target
 		finish_shop_action(run.message))
-	pending_dialog.popup_centered(Vector2i(640, 300))
+	pending_dialog.popup_centered()
 
 func finish_shop_action(text: String) -> void:
 	var before := shop_snapshot.duplicate(true)
+	before.positions={}
+	before.offer_positions=[]
+	for offer in screen.get_node("OffersCenter/Offers").get_children():before.offer_positions.append(screen.get_global_transform().affine_inverse()*offer.get_global_rect().get_center())
+	for id in actors: before.positions[id]=actor_point(actors[id])
 	notice = text
 	move_source = -1
 	if not run.save_run():
@@ -413,9 +360,13 @@ func finish_shop_action(text: String) -> void:
 	shop_feedback(before)
 
 func purchase(index: int, target: int, explicit_target: bool) -> void:
+	var offers=screen.get_node_or_null("OffersCenter/Offers")
+	if offers and index>=0 and index<offers.get_child_count():
+		var origin:Control=offers.get_child(index)
+		action_origin=screen.get_global_transform().affine_inverse()*(origin.global_position+origin.size/2)
 	if explicit_target and run.has_pet(target) and index>=0 and index<run.offers.size() and run.offers[index].get("type")=="pet" and run.offers[index].id!=run.team[target].kind:
 		var before:=transaction_state()
-		var dialog:=ConfirmationDialog.new()
+		var dialog=load("res://scenes/components/confirmation.tscn").instantiate()
 		dialog.dialog_text="Release %s and its Seals, then purchase %s for %d gold?" % [Catalog.PETS[run.team[target].kind].name,Catalog.PETS[run.offers[index].id].name,run.offer_price(index)]
 		screen.add_child(dialog)
 		dialog.confirmed.connect(func():
@@ -475,52 +426,46 @@ func reorder(i: int, direction: int) -> void:
 func begin_battle() -> void:
 	if run.occupied().is_empty(): return
 	music.play_track("battle")
-	var ghost: Dictionary = Catalog.ghost(run.wins,run.round_number,run.shop_level)
-	if run.phase == "shop":
-		var snapshot := Run.Ghost.make(ghost.team,ghost.get("relics",[]),run.battles,run.wins,run.rng.randi())
-		if not run.start_battle(snapshot): return
-		if not run.save_run():
-			notice = "Could not save battle checkpoint. Retry from the menu."
-			show_menu()
-			return
-	ghost.team = run.opponent.team
-	var battle: Dictionary = Combat.new().simulate(run.team.slice(0,Run.TEAM_SIZE),ghost.team,{"relics":[run.owned_relics,run.opponent.relics],"seed":int(run.opponent.seed),"round":run.round_number})
-	# Commit the result before playback: reopening cannot duplicate or evade a loss.
-	run.apply_result(battle.result)
-	save()
-	clear_screen("arena",0.06)
+	if not run.commit_battle():
+		notice=run.message if run.message!="" else run.history_warning
+		show_menu()
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",notice)
+		return
+	var ghost:Dictionary={"name":run.opponent.get("name","AI opponent"),"team":run.opponent.team}
+	var battle:Dictionary=run.simulate_committed()
+	if not run.finalize_battle(battle):
+		notice=run.message
+		show_menu()
+		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",notice)
+		return
+	clear_screen("battle_screen")
 	hud()
-	label("The cuddle clash", Rect2(49, 105, 500, 43), 32)
-	label("YOUR CREW", Rect2(60, 190, 460, 30), 16, MUTED, true)
-	label(ghost.name.to_upper(), Rect2(760, 190, 460, 30), 16, MUTED, true)
-	panel(Rect2(47, 270, 1183, 166), Color(1.0,0.98,0.95,0.55), 70)
-	label("VS", Rect2(595, 307, 90, 55), 32, Color("a293a9"), true)
-	label("FRONT →       ← FRONT", Rect2(455, 235, 370, 25), 13, MUTED, true)
+	bind_label("TheCuddleClash1")
+	bind_label("YourCrew1")
+	bind_label("BeginBattleLabel1",ghost.name).mouse_filter=Control.MOUSE_FILTER_PASS
+	bind_label("BeginBattleLabel1",ghost.name).tooltip_text="Opponent: "+str(run.opponent.id)+"\n"+str(run.opponent.get("source","premade"))
+	bind_node("BeginBattlePanel1")
+	bind_label("Vs1")
+	bind_label("FrontFront1")
 	for side in 2:
-		var team: Array = battle.events[0].teams[side]
-		for i in team.size():
-			var p: Dictionary = team[i]
-			var x: float = 544 - i * 105 if side == 0 else 736 + i * 105
-			var actor: PetActor = pet_actor(p, Vector2(x, 335), side == 1, 95)
-			actors[p.uid] = actor
-			var hover := DropZone.new()
-			hover.source_type = "inspect"
-			hover.game = self
-			hover.position = Vector2(-45,-55)
-			hover.size = Vector2(90,105)
-			hover.tooltip_text = Info.pet(p)
-			hover.set_meta("pet_uid",p.uid)
-			hover.add_theme_stylebox_override("panel",box(Color.TRANSPARENT,0))
-			actor.add_child(hover)
-			actor.inspect_hover = hover
-			Info.enable_focus(hover)
+		var line: Array=battle.events[0].teams[side]
+		for i in 5:
+			var actor:PetActor=screen.get_node(("Friend" if side==0 else "Enemy")+str(i+1))
+			actor.set_meta("formation_anchor",actor.position)
+			actor.visible=i<line.size()
+			if i>=line.size(): continue
+			var p:Dictionary=line[i]
+			actor.setup(p,actor.position,side==1)
+			actors[p.uid]=actor
+			actor.inspect_hover.mouse_filter=Control.MOUSE_FILTER_PASS
+			actor.inspect_hover.tooltip_text=Info.pet(p)
 
 	relic_bar()
-	art("shield",Rect2(535,110,38,38))
-	art("sword",Rect2(580,110,38,38))
+	bind_node("Shield1")
+	bind_node("Sword1")
 	for i in 3:
 		var value: float = [1.0, 2.0, 4.0][i]
-		var speed_button := round_action("%dx" % int(value), Vector2(1000+i*77, 110),"%dx" % int(value), func() -> void:
+		var speed_button := bind_round("Speed%d" % (i+1),func() -> void:
 			speed = value
 			for actor in actors.values(): actor.playback_speed = speed
 			status.text = "Playback speed: %dx" % int(speed)
@@ -530,17 +475,23 @@ func begin_battle() -> void:
 					child.queue_redraw())
 		speed_button.set_meta("speed_value",value)
 		speed_button.active = value == speed
-	status = label("Get ready…", Rect2(56, 482, 1165, 40), 23, INK, true)
-	panel(Rect2(73, 533, 1135, 1), Color("e9dfda"), 0)
-	battle_log = RichTextLabel.new()
-	battle_log.position = Vector2(73, 542)
-	battle_log.size = Vector2(1135, 72)
-	battle_log.add_theme_color_override("default_color", MUTED)
-	battle_log.add_theme_font_size_override("normal_font_size", 16)
-	battle_log.scroll_following = true
-	screen.add_child(battle_log)
-	round_action("Skip to results",Vector2(1170,641),"›",show_results)
+	status = bind_label("GetReady1")
+	bind_node("BeginBattlePanel2")
+	battle_log = screen.get_node("BattleLog")
+	bind_round("SkipToResults1",show_results,false,"Skip to results")
 	play_events(battle, playback_id)
+
+func shake_feedback(actor:PetActor) -> void:
+	if not Feel.shake_enabled or Feel.reduced_motion or Feel.intensity<=0:return
+	# Small local impact shake avoids moving interactive controls or authored formation roots.
+	var portrait:Sprite2D=actor.get_node("Motion/Portrait")
+	var prior:Tween=portrait.get_meta("shake_tween") if portrait.has_meta("shake_tween") else null
+	if prior and prior.is_valid():prior.kill()
+	var rest:Vector2=portrait.get_meta("shake_rest",portrait.position)
+	portrait.set_meta("shake_rest",rest)
+	var shake=portrait.create_tween()
+	portrait.set_meta("shake_tween",shake)
+	for offset in [1.0,-0.7,0.4,0.0]:shake.tween_property(portrait,"position",rest+Vector2(Feel.CONFIG.shake_intensity*offset,0),0.035/maxf(1,speed))
 
 func play_events(battle: Dictionary, token: int) -> void:
 	var previous: Dictionary = {}
@@ -553,27 +504,34 @@ func play_events(battle: Dictionary, token: int) -> void:
 				if actors.has(p.uid):
 					var actor: PetActor = actors[p.uid]
 					actor.update_stats(p)
-					for change in Feedback.changes(previous.get(p.uid,{}),p):
-						feedback.show_text(change[0],actor.home,change[1],speed)
-						actor.animate(change[2],speed)
-						music.cue(change[2])
+					var changes=Presentation.changes(previous.get(p.uid,{}),p)
+					for change in changes:
+						feedback.show_text(change[0],actor.home,change[1],speed,change[2]=="heavy_hit")
+					var reaction=Presentation.primary_animation(changes)
+					if reaction!="":
+						actor.animate(reaction,speed)
+						music.cue(reaction)
+						if reaction=="heavy_hit":shake_feedback(actor)
 				previous[p.uid] = p.duplicate(true)
 		if event.type in ["attack","faint"]:
 			if actors.has(event.actor): actors[event.actor].animate(event.type,speed)
 			if event.get("simultaneous",false) and actors.has(event.target): actors[event.target].animate("attack",speed)
 			music.cue(event.type)
 		if event.has("blocked") and actors.has(event.blocked):
-			feedback.show_text("BLOCK",actors[event.blocked].home,Color("659fc1"),speed)
+			feedback.show_text("BLOCKED" if event.get("blocked_all",true) else "%d BLOCKED" % event.get("blocked_amount",0),actors[event.blocked].home,Color("659fc1"),speed)
 			actors[event.blocked].animate("block",speed)
 		if event.type == "activation":
 			if event.source == "relic":
+				for affected in event.teams[event.side]:
+					if affected.hp>0 and actors.has(affected.uid):Feedback.pulse(actors[affected.uid].sprite,speed,Color("ffe4a2"))
 				if event.side == 0 and relic_icons.has(event.relic_id):
 					Feedback.pulse(relic_icons[event.relic_id],speed)
 					feedback.show_text(Repo.table("relics")[event.relic_id].name,Vector2(180,650),Color("b98728"),speed)
 			elif actors.has(event.actor):
 				var actor: PetActor = actors[event.actor]
 				if event.source == "seal": actor.pulse_seal(event.seal_id,speed)
-				else: Feedback.pulse(actor.sprite,speed)
+				else: actor.animate("ability",speed)
+				VFX.spawn(actor,VFX.category(Presentation.category(event)),Vector2.ZERO,speed)
 				feedback.show_text(event.message,actor.home+Vector2(0,-28),Color("9b7daf"),speed)
 		if event.type == "advance":
 			for side in 2:
@@ -581,116 +539,105 @@ func play_events(battle: Dictionary, token: int) -> void:
 				for p in event.teams[side]:
 					if p.hp <= 0: continue
 					var actor: PetActor = actors[p.uid]
-					actor.home.x = 544 - index*105 if side == 0 else 736 + index*105
+					actor.home = screen.get_node(("Friend" if side==0 else "Enemy")+str(index+1)).get_meta("formation_anchor")
 					actor.create_tween().tween_property(actor, "position", actor.home, 0.3 / speed)
 					index += 1
-		await get_tree().create_timer((0.55 if event.type == "attack" else 0.12 if event.type == "activation" else 0.40) / speed).timeout
+		await get_tree().create_timer(Presentation.delay(event,speed)).timeout
 	if token != playback_id: return
 	for line in battle.teams:
 		for p in line:
-			if p.hp > 0: actors[p.uid].animate("victory", speed)
-	if battle.result == "victory": music.cue("victory")
+			if p.hp > 0: actors[p.uid].animate("victory" if (p.side==0 and battle.result=="victory") or (p.side==1 and battle.result=="defeat") else "defeat", speed)
+	music.cue("victory" if battle.result=="victory" else "defeat")
+	if battle.result=="victory":
+		VFX.spawn(screen,"victory_confetti",Vector2(640,210),speed)
+		Feedback.pulse(screen.get_node("ResourceBar/Trophy1"),speed)
+	elif battle.result=="defeat":Feedback.pulse(screen.get_node("ResourceBar/Heart1"),speed,Color("d2adba"))
 	music.battle_result(battle.result)
 	status.text = {"victory":"Victory! Your little crew did it.", "defeat":"Defeat. A little rest, then try again.", "draw":"A draw! Both crews gave their all."}[battle.result]
-	button("See results  →", Rect2(973, 638, 245, 46), show_results, false, MINT)
+	bind_button("SeeResults1",show_results,false)
 
 func show_results() -> void:
 	if run.phase=="end":
 		show_final_record()
 		return
 	music.battle_result(run.last_result)
-	clear_screen()
+	clear_screen("battle_result")
 	var ended: bool = run.phase == "end"
 	var title: String = "%d-win victory!" % run.achievement if ended and run.ending != "defeat" else "Run complete" if ended else run.last_result.capitalize() + "!"
-	panel(Rect2(271, 118, 738, 505), Color("fffaf4"), 40)
-	label(title, Rect2(300, 145, 680, 70), 48, INK, true)
+	bind_node("ShowResultsPanel1")
+	bind_label("ShowResultsLabel1",title)
 	var mascot: String = run.occupied()[0].kind if not run.occupied().is_empty() else "hamster"
-	var actor: PetActor = pet_actor(Catalog.pet(mascot, "result"), Vector2(640, 322), false, 215)
+	var actor: PetActor = bind_pet("ShowResultsPetActor1",Catalog.pet(mascot, "result"),false)
 	actor.decorative()
 	if run.last_result == "victory": actor.animate("victory", 1.0)
-	label("%d / %d victories     •     %d hearts remaining" % [run.wins, Repo.balance("required_wins"), run.hearts], Rect2(310, 444, 660, 40), 24, INK, true)
-	label("A tiny team with a very big heart." if ended else "Your pets recover fully. Next shop: %d fresh gold." % Repo.balance("gold_per_round"), Rect2(315, 489, 650, 35), 19, MUTED, true)
-	button("Play again" if ended else "Battle rewards  →" if not run.rewards.is_empty() else "Back to the market  →", Rect2(430, 548, 420, 50), func() -> void:
+	bind_label("ShowResultsLabel2","%d / %d victories     •     %d hearts remaining" % [run.wins, Repo.balance("required_wins"), run.hearts])
+	bind_label("ShowResultsLabel3","A tiny team with a very big heart." if ended else "Your pets recover fully. Next shop: %d fresh gold." % Repo.balance("gold_per_round"))
+	bind_button("ShowResultsButton1",func() -> void:
 		if ended: start_run()
 		elif not run.rewards.is_empty(): show_rewards()
 		else:
 			run.next_shop()
 			notice = "A fresh round, a fresh purse. Your crew is fully rested."
 			save()
-			show_shop(), false, MINT)
-	button("Main menu", Rect2(535, 641, 210, 43), show_menu)
+			show_shop(),false,"Play again" if ended else "Battle rewards  →" if not run.rewards.is_empty() else "Back to the market  →")
+	bind_button("MainMenu1",show_menu,false)
 
 func relic_bar() -> void:
 	if not run.owned_relics.is_empty():
-		round_action("Relic collection (%d)" % run.owned_relics.size(),Vector2(310,656),"%d" % run.owned_relics.size(),show_collection)
-	for i in mini(6,run.owned_relics.size()):
-		var relic: Dictionary = Repo.table("relics")[run.owned_relics[i]]
-		var icon = preload("res://scripts/ui/relic_icon.gd").new()
-		icon.texture = load(relic.icon_path)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.position = Vector2(50+i*40,665)
-		icon.size = Vector2(32,32)
-		icon.tooltip_text = "%s — Tier %d\n%s" % [relic.name,relic.tier,relic.description]
-		screen.add_child(icon)
-		Info.enable_focus(icon)
-		relic_icons[run.owned_relics[i]] = icon
+		var collection=bind_round("RelicCollection",show_collection,false,"Relic collection")
+		collection.glyph=str(run.owned_relics.size())
+		collection.queue_redraw()
+	for id in run.owned_relics.slice(0,6):
+		var relic:Dictionary=Repo.table("relics")[id]
+		var icon=load("res://scenes/components/relic_icon.tscn").instantiate()
+		icon.custom_minimum_size=icon.size
+		screen.get_node("Relics").add_child(icon)
+		icon.texture=load(relic.icon_path)
+		icon.tooltip_text="%s — Tier %d\n%s" % [relic.name,relic.tier,relic.description]
+		relic_icons[id]=icon
 
 func show_relic_selection() -> void:
 	music.play_track("victory")
-	clear_screen()
+	clear_screen("relic_selection")
 	hud()
-	label("A little treasure for your journey",Rect2(100,135,1080,54),34,INK,true)
-	label("Choose one permanent Relic",Rect2(100,195,1080,34),21,MUTED,true)
-	var count: int = run.pending_relic_choices.size()
-	for i in count:
-		var id: String = run.pending_relic_choices[i]
-		var relic: Dictionary = Repo.table("relics")[id]
-		var x: float = 640-count*177+i*354
-		var color: Color = [Color("e6e4ea"),Color("d9effa"),Color("fae5a9")][int(relic.tier)-1]
-		var card: Panel = panel(Rect2(x,260,330,325),Color("fffaf4"),24)
-		card.set_script(preload("res://scripts/ui/hover_panel.gd"))
-		card._ready()
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		card.tooltip_text = relic.name + "\n" + relic.description + "\n\n" + Repo.ability_text(relic.abilities,false,1,"relic")
-		var icon = preload("res://scripts/ui/relic_icon.gd").new()
-		icon.texture = load(relic.icon_path)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.tooltip_text = card.tooltip_text
-		icon.position = Vector2(x+115,282)
-		icon.size = Vector2(100,90)
-		screen.add_child(icon)
-		label(relic.name,Rect2(x+12,379,306,36),23,INK,true)
-		var description: Label = label(relic.description,Rect2(x+22,424,286,92),17,MUTED,true)
-		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		description.tooltip_text = Repo.ability_text(relic.abilities,false,1,"relic")
-		var choose := button("Choose · Tier %d" % relic.tier,Rect2(x+25,529,280,40),func() -> void:
-			relic_error = ""
+	bind_label("RelicHeading")
+	bind_label("RelicSubtitle")
+	for id in run.pending_relic_choices:
+		var card=load("res://scenes/components/relic_card.tscn").instantiate()
+		screen.get_node("CardsCenter/Cards").add_child(card)
+		card.bind_relic(self,id,func():
+			relic_error=""
 			if run.claim_relic(id):
 				music.cue("relic")
+				var token=playback_id
+				for choice_card in screen.get_node("CardsCenter/Cards").get_children():
+					choice_card.get_node("Choose").disabled=true
 				Feedback.pulse(card)
-				for child in screen.get_children():
-					if child is Button: child.disabled = true
-				var token := playback_id
+				VFX.spawn(card,"star_upgrade",card.size/2,1,float(Repo.table("relics")[id].tier)/2.0)
 				await get_tree().create_timer(0.25).timeout
-				if token != playback_id: return
-				show_rewards()
+				if token==playback_id: show_rewards()
 			else:
-				relic_error = run.message
-				show_relic_selection(),false,color)
-		choose.tooltip_text = card.tooltip_text
-		choose.mouse_entered.connect(func(): Feedback.pulse(card))
-		choose.focus_entered.connect(func(): Feedback.pulse(card))
+				relic_error=run.message
+				show_relic_selection(),true)
+
 	relic_bar()
-	if relic_error != "": label(relic_error,Rect2(320,604,900,32),15,Color("a45065"),true)
-	button("Save & menu",Rect2(530,650,220,42),func() -> void:
+	if relic_error != "": bind_label("RewardError",relic_error)
+	bind_button("SaveMenuButton",func() -> void:
 		if run.save_run():
 			relic_error = ""
 			show_menu()
 		else:
 			relic_error = "Could not save. Your Relic choices are still here; please try again."
-			show_relic_selection())
+			show_relic_selection(),false)
+
+func actor_point(actor:Node2D) -> Vector2:
+	return screen.get_global_transform().affine_inverse()*actor.global_position
+
+func fly_item(texture:Texture2D,from:Vector2,to:Vector2,width:float=80.0) -> void:
+	if Feel.intensity<=0:return
+	var item=load("res://scenes/vfx/flying_item.tscn").instantiate()
+	screen.add_child(item)
+	item.fly(texture,from,to,width,Feel.CONFIG.merge_duration)
 
 func shop_feedback(before: Dictionary) -> void:
 	if before.is_empty(): return
@@ -699,80 +646,98 @@ func shop_feedback(before: Dictionary) -> void:
 		if not pet.is_empty(): old[pet.uid] = pet
 	for pet in run.owned_pets():
 		var actor: PetActor = actors[pet.uid]
+		var at=actor_point(actor)
 		if not old.has(pet.uid):
 			actor.animate("recruit",1)
+			if not Feel.reduced_motion and action_origin!=Vector2.ZERO:
+				actor.sprite.position=actor.rest_position+(action_origin-at)
+				actor.motion.parallel().tween_property(actor.sprite,"position",actor.rest_position,Feel.CONFIG.shop_transition_duration)
 			music.cue("purchase")
 		else:
-			if int(pet.get("copies",1)) > int(old[pet.uid].get("copies",1)):
-				actor.animate("upgrade",1)
-				Feedback.pulse(actor.stars)
-				music.cue("merge")
+			var previous:Dictionary=old[pet.uid]
+			if int(pet.get("copies",1)) > int(previous.get("copies",1)):
+				var upgraded=int(pet.stars)>int(previous.stars)
+				actor.animate("upgrade" if upgraded else "merge",1)
+				Feedback.pulse(actor.stars.get_node("Row/GoldStars" if upgraded else "Row/ProgressStar"))
+				music.cue("upgrade" if upgraded else "merge")
+				var from=action_origin
+				for donor in old:
+					if not actors.has(donor) and old[donor].kind==pet.kind:from=before.get("positions",{}).get(donor,at)
+				if from!=Vector2.ZERO:fly_item(load(Catalog.PETS[pet.kind].sprite),from,at,110)
+				feedback.show_text("%+d ATK / %+d HP"%[Catalog.attack(pet)-Catalog.attack(previous),Catalog.health(pet)-Catalog.health(previous)],at,Color("b98728"))
 			for seal in Seals.slots(pet):
-				if seal != "" and seal not in Seals.slots(old[pet.uid]):
+				if seal!="" and seal not in Seals.slots(previous):
 					actor.pulse_seal(seal,1)
+					var tier=int(Seals.DATA[seal].tier)-1
+					var socket:Control=actor.seal_widget.get_child(tier)
+					var destination=screen.get_global_transform().affine_inverse()*socket.get_global_rect().get_center()
+					fly_item(load(Seals.DATA[seal].icon_path),action_origin,destination,54)
+					VFX.spawn(screen,"seal_equip",destination)
 					music.cue("seal")
 	if run.gold != before.gold:
+		Feedback.pulse(screen.get_node("ResourceBar/GoldValue"))
 		feedback.show_text("%+d gold" % (run.gold-before.gold),Vector2(1150,140),Color("b98728"))
+		VFX.spawn(screen,"coin_burst",Vector2(1140,90))
 	for id in old:
 		if not actors.has(id) and run.gold > before.gold:
-			var index: int = before.team.find(old[id])
-			var at := Vector2(105+(index-Run.TEAM_SIZE)*220,610) if index>=Run.TEAM_SIZE else Vector2(162+(4-index)*238,454)
-			var ghost := pet_actor(old[id],at,false,64 if index>=Run.TEAM_SIZE else 110)
+			var at:Vector2=before.get("positions",{}).get(id,Vector2(640,500))
+			var ghost := pet_actor(old[id],at,false,110)
 			ghost.animate("sell",1)
-			feedback.show_text("+%d" % (run.gold-before.gold),ghost.home,Color("b98728"))
 			music.cue("sell")
 			get_tree().create_timer(0.7).timeout.connect(func():
-				if is_instance_valid(ghost): ghost.queue_free())
+				if is_instance_valid(ghost):ghost.queue_free())
+	if run.shop_frozen!=before.get("frozen",false):
+		music.cue("freeze")
+		for offer in screen.get_node("OffersCenter/Offers").get_children():VFX.spawn(screen,"freeze_effect",offer.position+screen.get_node("OffersCenter/Offers").position+screen.get_node("OffersCenter").position+Vector2(65,60))
+	var old_offers:Array=before.get("offers",[])
+	var rerolled=not old_offers.is_empty() and run.offers.size()==old_offers.size() and run.offers.all(func(o):return o.is_empty() or not old_offers.any(func(old_offer):return old_offer.get("uid","")==o.get("uid","")))
+	if rerolled:
+		music.cue("reroll")
+		for i in old_offers.size():
+			var outgoing:Dictionary=old_offers[i]
+			if outgoing.is_empty():continue
+			var texture=load(Catalog.PETS[outgoing.id].sprite if outgoing.type=="pet" else Seals.DATA[outgoing.id].icon_path)
+			var origin:Vector2=before.offer_positions[i]
+			fly_item(texture,origin,origin+Vector2(0,-16),88)
+
+	if run.shop_level>before.get("level",run.shop_level):
+		Feedback.pulse(screen.get_node("ShopLevelLabel"))
+		VFX.spawn(screen,"star_upgrade",Vector2(700,190))
+		music.cue("upgrade")
+	var index=0
+	for offer in screen.get_node("OffersCenter/Offers").get_children():
+		if rerolled or index>=old_offers.size():
+			var visual:CanvasItem=offer.get_node("Pet") if offer.get_node("Pet").visible else offer.get_node("Seal")
+			if visual is PetActor:visual.animate("recruit",1)
+			visual.modulate.a=0.0
+			var appear=visual.create_tween()
+			appear.tween_interval(0.025*index)
+			appear.tween_property(visual,"modulate:a",1.0,Feel.CONFIG.shop_transition_duration)
+		index+=1
 	for key in run.shop_executor.counts:
 		if int(run.shop_executor.counts[key]) > int(before.counts.get(key,0)):
 			for id in relic_icons:
 				if (":"+id+":") in key:
 					Feedback.pulse(relic_icons[id])
 					music.cue("relic")
+	action_origin=Vector2.ZERO
 
 func reserve_card(index: int) -> void:
-	var x := 65.0+(index-Run.TEAM_SIZE)*220
-	label("RESERVE %d" % (index-Run.TEAM_SIZE+1),Rect2(x+80,565,105,18),11,MUTED,true)
-	if run.has_pet(index):
-		var actor := pet_actor(run.team[index],Vector2(x+40,610),false,64)
-		actor.stars.position = Vector2(-40,-42)
-		actor.stars.scale = Vector2.ONE*0.75
-		actor.stats.position = Vector2(45,-7)
-		actor.seal_widget.scale = Vector2.ONE*0.75
-		actor.seal_widget.position = Vector2(46,18)
-		actors[run.team[index].uid] = actor
-		zone(Rect2(x,565,190,85),"team",index,Info.pet(run.team[index])+"\nReserve: does not fight or trigger innate skills.")
-		screen.move_child(actor,screen.get_child_count()-1)
-	else:
-		label("+",Rect2(x,593,160,35),22,MUTED,true)
-		zone(Rect2(x,565,190,85),"team",index,"Empty reserve. Drag a pet here.")
+	screen.get_node("Reserve%d" % (index-Run.TEAM_SIZE+1)).bind(self,index)
 
 func show_collection() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.title = "Your Relics · %d" % run.owned_relics.size()
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(600,400)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(column)
+	var dialog=load("res://scenes/components/info_dialog.tscn").instantiate()
+	dialog.title="Your Relics · %d" % run.owned_relics.size()
+	var column=dialog.get_node("Scroll/Rows")
 	for id in run.owned_relics:
-		var relic: Dictionary = Repo.table("relics")[id]
-		var row := HBoxContainer.new()
-		var icon := TextureRect.new()
-		icon.texture = load(relic.icon_path)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(40,40)
-		row.add_child(icon)
-		var title := Label.new()
-		title.text = relic.name+" · Tier %d" % relic.tier
-		title.tooltip_text = relic.description+"\n"+Repo.ability_text(relic.abilities,false,1,"relic")
-		Info.enable_focus(title)
-		row.add_child(title)
+		var relic:Dictionary=Repo.table("relics")[id]
+		var row=load("res://scenes/components/relic_row.tscn").instantiate()
+		row.get_node("Icon").texture=load(relic.icon_path)
+		row.get_node("Name").text=relic.name+" · Tier %d" % relic.tier
+		row.get_node("Name").tooltip_text=relic.description+"\n"+Repo.ability_text(relic.abilities,false,1,"relic")
 		column.add_child(row)
-	dialog.add_child(scroll)
 	screen.add_child(dialog)
-	dialog.popup_centered(Vector2i(650,460))
+	dialog.popup_centered()
 
 func show_rewards() -> void:
 	if run.phase=="end":
@@ -786,124 +751,72 @@ func show_rewards() -> void:
 	var reward: Dictionary = run.rewards[0]
 	if reward.type=="relic":
 		show_relic_selection()
-		button("Skip",Rect2(1000,650,180,42),func():
-			if run.resolve_reward(reward.id): show_rewards())
+		bind_button("Skip1",func():
+			if run.resolve_reward(reward.id): show_rewards(),false)
 		return
-	clear_screen()
+	clear_screen("retirement" if reward.type=="retirement" else "battle_spoils")
 	hud()
 	if reward.type=="retirement":
-		label("%d victories — a chapter won!" % reward.wins,Rect2(140,170,1000,70),38,INK,true)
-		label("This achievement is yours, even if you continue and later lose.",Rect2(210,270,860,70),22,MUTED,true)
-		button("Retire successfully",Rect2(270,440,320,65),func():
-			if run.resolve_reward(reward.id,"retire"): show_results())
-		button("Continue toward %d" % mini(int(Repo.balance("required_wins")),int(reward.wins)+10),Rect2(690,440,320,65),func():
-			if run.resolve_reward(reward.id,"continue"): show_rewards(),false,MINT)
+		bind_label("ShowRewardsLabel1","%d victories — a chapter won!" % reward.wins)
+		bind_label("ThisAchievementIsYoursEvenIfYouContinueAnd1")
+		bind_button("RetireSuccessfully1",func():
+			if run.resolve_reward(reward.id,"retire"): show_results(),false)
+		bind_button("ShowRewardsButton1",func():
+			if run.resolve_reward(reward.id,"continue"): show_rewards(),false,"Continue toward %d" % mini(int(Repo.balance("required_wins")),int(reward.wins)+10))
 		return
-	label("Battle Spoils",Rect2(100,130,1080,55),36,INK,true)
-	label("One keepsake from the crew you just faced",Rect2(100,193,1080,40),20,MUTED,true)
-	for i in reward.choices.size():
-		var choice: Dictionary=reward.choices[i]
-		var x: float=110+i*355
-		panel(Rect2(x,260,330,320),Color("fffaf4"),24)
-		if choice.type=="pet":
-			var actor:=pet_actor(choice.pet,Vector2(x+165,370),false,100)
-			label(Catalog.PETS[choice.pet.kind].name,Rect2(x+15,475,300,35),22,INK,true)
-			zone(Rect2(x+25,278,280,220),"inspect",0,Info.pet(choice.pet))
-		else:
-			var relic: Dictionary=Repo.table("relics")[choice.relic]
-			var icon:=TextureRect.new()
-			icon.texture=load(relic.icon_path)
-			icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.position=Vector2(x+115,290)
-			icon.size=Vector2(100,90)
-			screen.add_child(icon)
-			label(relic.name,Rect2(x+15,390,300,35),22,INK,true)
-			label(relic.description,Rect2(x+20,433,290,85),16,MUTED,true)
-		button("Choose",Rect2(x+40,527,250,40),func():
-			if choice.type=="pet": choose_spoils_destination(reward.id,choice)
-			elif run.resolve_reward(reward.id,choice.id): show_rewards()
-			else: notice=run.message)
+	bind_label("BattleSpoils1")
+	bind_label("OneKeepsakeFromTheCrewYouJustFaced1")
+	for choice in reward.choices:
+		var card=load("res://scenes/components/relic_card.tscn").instantiate()
+		screen.get_node("CardsCenter/Cards").add_child(card)
+		var action:Callable=func():
+			if run.resolve_reward(reward.id,choice.id): show_rewards()
+			else: notice=run.message
+		card.bind_relic(self,choice.relic,action)
+
 	if Repo.balance("chaos").spoils.allow_skip:
-		button("Skip spoils",Rect2(530,640,220,45),func():
-			if run.resolve_reward(reward.id): show_rewards())
-
-func choose_spoils_destination(reward_id: String,choice: Dictionary) -> void:
-	clear_screen()
-	hud()
-	label("Choose a home for %s" % Catalog.PETS[choice.pet.kind].name,Rect2(100,125,1080,50),30,INK,true)
-	label("Empty slot: keep · Matching pet: merge · Other pet: confirm replacement",Rect2(100,185,1080,35),18,MUTED,true)
-	for i in run.roster_size():
-		var x: float=95+(i%4)*300
-		var y:=260+int(i/4)*175
-		var description: String="Empty"
-		if run.has_pet(i): description=Catalog.PETS[run.team[i].kind].name+" · %d★" % run.team[i].stars
-		button(("Active %d" % (i+1) if i<Run.TEAM_SIZE else "Reserve %d" % (i-Run.TEAM_SIZE+1))+"\n"+description,Rect2(x,y,270,105),func():
-			if run.has_pet(i) and run.team[i].kind!=choice.pet.kind:
-				var dialog:=ConfirmationDialog.new()
-				dialog.dialog_text="Release %s and its Seals to keep this captured pet?" % Catalog.PETS[run.team[i].kind].name
-				screen.add_child(dialog)
-				dialog.confirmed.connect(func():
-					if run.resolve_reward(reward_id,choice.id,i,true): show_rewards())
-				dialog.popup_centered()
-			elif run.has_pet(i) and not Seals.conflicts(choice.pet,run.team[i]).is_empty():
-				spoils_seal_choices(reward_id,choice,i)
-			elif run.resolve_reward(reward_id,choice.id,i): show_rewards())
-	button("Back",Rect2(540,640,200,45),show_rewards)
-
-func spoils_seal_choices(reward_id: String,choice: Dictionary,target: int) -> void:
-	var dialog:=ConfirmationDialog.new()
-	dialog.title="Choose Seals to keep"
-	dialog.get_ok_button().disabled=true
-	var column:=VBoxContainer.new()
-	dialog.add_child(column)
-	var choices: Dictionary={}
-	var conflicts:=Seals.conflicts(choice.pet,run.team[target])
-	for tier in conflicts:
-		var picker:=OptionButton.new()
-		var ids: Array=[Seals.slots(run.team[target])[tier],Seals.slots(choice.pet)[tier]]
-		picker.add_item("Tier %s — choose one" % Seals.ROMAN[tier])
-		picker.set_item_disabled(0,true)
-		for id in ids: picker.add_item(Seals.DATA[id].name)
-		picker.item_selected.connect(func(index):
-			choices[tier]=ids[index-1]
-			dialog.get_ok_button().disabled=choices.size()!=conflicts.size())
-		column.add_child(picker)
-	screen.add_child(dialog)
-	dialog.confirmed.connect(func():
-		if run.resolve_reward(reward_id,choice.id,target,false,choices): show_rewards())
-	dialog.popup_centered(Vector2i(520,260))
+		bind_button("SkipSpoils1",func():
+			if run.resolve_reward(reward.id): show_rewards(),false)
 
 func show_final_record() -> void:
 	music.battle_result("victory" if run.ending!="defeat" else "defeat")
-	clear_screen()
-	label("%d-win victory!" % run.achievement if run.ending!="defeat" else "A brave little journey",Rect2(100,115,1080,65),40,INK,true)
-	label("%d wins · %d completed battles · Achievement: %d wins" % [run.wins,run.battles,run.achievement],Rect2(100,195,1080,40),23,MUTED,true)
+	clear_screen("run_result")
+	bind_label("ShowFinalRecordLabel1","%d-win victory!" % run.achievement if run.ending!="defeat" else "A brave little journey")
+	bind_label("ShowFinalRecordLabel2","%d wins · %d completed battles · Achievement: %d wins" % [run.wins,run.battles,run.achievement])
 	var strongest: Dictionary={}
 	for pet in run.owned_pets():
 		if strongest.is_empty() or Catalog.attack(pet)+Catalog.health(pet)>Catalog.attack(strongest)+Catalog.health(strongest): strongest=pet
 	for i in Run.TEAM_SIZE:
+		var actor:PetActor=screen.get_node("FinalPet%d" % (i+1))
+		actor.visible=run.has_pet(i)
 		if not run.has_pet(i): continue
-		var actor:=pet_actor(run.team[i],Vector2(1130-i*238,365),false,110)
+		actor.setup(run.team[i],actor.position,false)
 		actor.set_selected(not strongest.is_empty() and strongest.uid==run.team[i].uid)
-		zone(Rect2(1020-i*238,270,220,210),"inspect",i,Info.pet(run.team[i]))
-	if not strongest.is_empty(): label("Strongest: %s · %d★ · %d ATK / %d HP" % [Catalog.PETS[strongest.kind].name,strongest.stars,Catalog.attack(strongest),Catalog.health(strongest)],Rect2(100,493,1080,35),20,INK,true)
-	var identity:=label("Snapshot: "+str(run.final_snapshot.get("id","")),Rect2(100,540,1080,40),14,MUTED,true)
+		actor.inspect_hover.mouse_filter=Control.MOUSE_FILTER_PASS
+
+	if not strongest.is_empty(): bind_label("ShowFinalRecordLabel3","Strongest: %s · %d★ · %d ATK / %d HP" % [Catalog.PETS[strongest.kind].name,strongest.stars,Catalog.attack(strongest),Catalog.health(strongest)])
+	var identity:=bind_label("ShowFinalRecordLabel4","Snapshot: "+str(run.final_snapshot.get("id","")))
 	identity.tooltip_text=JSON.stringify(run.final_snapshot,"  ")
 	identity.mouse_filter=Control.MOUSE_FILTER_PASS
 	relic_bar()
-	button("Final roster details",Rect2(100,595,240,42),func():
-		var dialog:=AcceptDialog.new()
+	bind_button("FinalRosterDetails1",func():
+		var dialog=load("res://scenes/components/info_dialog.tscn").instantiate()
 		dialog.title="Final team and reserves"
-		var scroll:=ScrollContainer.new()
-		scroll.custom_minimum_size=Vector2(650,420)
-		var text:=Label.new()
-		text.custom_minimum_size.x=620
-		text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var text:Label=load("res://scenes/components/details_text.tscn").instantiate()
+		text.text=""
 		for pet in run.owned_pets(): text.text+=Info.pet(pet)+"\n\n"
-		scroll.add_child(text)
-		dialog.add_child(scroll)
+		dialog.get_node("Scroll/Rows").add_child(text)
 		screen.add_child(dialog)
-		dialog.popup_centered(Vector2i(700,480)))
-	button("Play again",Rect2(949,640,279,50),start_run,false,MINT)
-	round_action("Menu",Vector2(875,641),"‹",show_menu)
+		dialog.popup_centered(),false)
+	bind_button("PlayAgain1",start_run,false)
+	bind_round("MenuButton",show_menu,false,"Menu")
+
+func show_marketplace() -> void:
+	clear_screen("marketplace")
+	hud()
+	music.play_track("shop")
+	screen.bind(self)
+func show_marketplace_history() -> void:
+	if not OS.is_debug_build() or not development_build:return
+	clear_screen("marketplace_history")
+	screen.bind(self)

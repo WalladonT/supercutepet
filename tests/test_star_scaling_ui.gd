@@ -7,7 +7,7 @@ func test() -> void:
 	game.run.new_run(427)
 	for i in 3:
 		var p: Dictionary=game.Catalog.pet("hamster","scale_%d" % i)
-		p.stars=3-i; p.copies=[6,3,1][i]
+		p.stars=3-i; p.copies=[5,3,1][i]
 		game.run.team[i]=p
 	game.run.team[0].seals=["rage","",""]
 	game.notice=""; game.selected=-1; game.show_shop()

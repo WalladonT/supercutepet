@@ -48,12 +48,32 @@
       "defeat": true,
       "draw": true,
       "choice_count": 3,
-      "pets": true,
       "relics": true,
-      "allow_skip": true,
-      "preserve_stars": true,
-      "preserve_stats": true,
-      "preserve_seals": true
+      "allow_skip": true
     }
+  },
+  "maximum_gold_capacity": 10,
+  "marketplace": {
+    "enabled": true,
+    "victory_milestones": [
+      6,
+      12,
+      18,
+      24
+    ],
+    "offers_per_visit": 5,
+    "maximum_registrations_per_visit": 1,
+    "maximum_purchases_per_visit": 1,
+    "registration_fee": 0,
+    "minimum_listing_price": 1,
+    "maximum_listing_price": 10,
+    "default_listing_price": 5,
+    "price_increment": 1,
+    "allow_previous_run_self_purchase": true,
+    "allow_current_run_purchase": false,
+    "allow_resale": false,
+    "allow_reroll": false,
+    "allow_listing_expiration": false,
+    "allow_cross_tier_purchase": false
   }
 }

@@ -1,0 +1,494 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/editable_screen.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/arena.png" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_layer.gd" id="5"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/shield.tres" id="6"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/sword.tres" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="8"]
+
+[ext_resource type="Script" path="res://scripts/ui/hover_button.gd" id="9"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="10"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(1.0,0.98,0.95,0.55)
+corner_radius_top_left = 70
+corner_radius_top_right = 70
+corner_radius_bottom_left = 70
+corner_radius_bottom_right = 70
+
+[sub_resource type="StyleBoxFlat" id="Style2"]
+bg_color = Color(0.9137254901960784,0.8745098039215686,0.8549019607843137,1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_left = 0
+corner_radius_bottom_right = 0
+
+[sub_resource type="StyleBoxFlat" id="Style3"]
+bg_color = Color(0.729,0.863,0.784,1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+
+[node name="BattleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="BackgroundWash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1,0.975,0.94,0.06)
+mouse_filter = 2
+
+[node name="ResourceBar" parent="." instance=ExtResource("4")]
+
+[node name="Feedback" type="Control" parent="."]
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="TheCuddleClash1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 49.0
+offset_top = 105.0
+offset_right = 549.0
+offset_bottom = 148.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "The cuddle clash"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 0
+
+[node name="YourCrew1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 60.0
+offset_top = 190.0
+offset_right = 520.0
+offset_bottom = 220.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "YOUR CREW"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="BeginBattleLabel1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 760.0
+offset_top = 190.0
+offset_right = 1220.0
+offset_bottom = 220.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "The front pets lead the charge."
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="BeginBattlePanel1" type="Panel" parent="."]
+metadata/binding = true
+offset_left = 47.0
+offset_top = 270.0
+offset_right = 1230.0
+offset_bottom = 436.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style1")
+
+[node name="Vs1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 595.0
+offset_top = 307.0
+offset_right = 685.0
+offset_bottom = 362.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "VS"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.6352941176470588,0.5764705882352941,0.6627450980392157,1)
+horizontal_alignment = 1
+
+[node name="FrontFront1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 455.0
+offset_top = 235.0
+offset_right = 825.0
+offset_bottom = 260.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "FRONT →       ← FRONT"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.471,0.424,0.502,1)
+horizontal_alignment = 1
+
+[node name="Shield1" type="TextureRect" parent="."]
+metadata/binding = true
+offset_left = 535.0
+offset_top = 110.0
+offset_right = 573.0
+offset_bottom = 148.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+[node name="Sword1" type="TextureRect" parent="."]
+metadata/binding = true
+offset_left = 580.0
+offset_top = 110.0
+offset_right = 618.0
+offset_bottom = 148.0
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+[node name="GetReady1" type="Label" parent="."]
+metadata/binding = true
+offset_left = 56.0
+offset_top = 482.0
+offset_right = 1221.0
+offset_bottom = 522.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "Get ready…"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+
+[node name="BeginBattlePanel2" type="Panel" parent="."]
+metadata/binding = true
+offset_left = 73.0
+offset_top = 533.0
+offset_right = 1208.0
+offset_bottom = 534.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style2")
+
+[node name="SkipToResults1" parent="." instance=ExtResource("8")]
+metadata/binding = true
+offset_left = 1170.0
+offset_top = 641.0
+offset_right = 1218.0
+offset_bottom = 689.0
+glyph = "›"
+
+[node name="SeeResults1" type="Button" parent="."]
+metadata/binding = true
+offset_left = 973.0
+offset_top = 638.0
+offset_right = 1218.0
+offset_bottom = 684.0
+text = "See results  →"
+script = ExtResource("9")
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Style3")
+
+[node name="Relics" type="HBoxContainer" parent="."]
+offset_left = 50
+offset_top = 665
+offset_right = 290
+offset_bottom = 697
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RelicCollection" parent="." instance=ExtResource("8")]
+offset_left = 310
+offset_top = 656
+offset_right = 358
+offset_bottom = 704
+glyph = "6"
+metadata/binding = true
+
+[node name="Friend1" parent="." instance=ExtResource("10")]
+position = Vector2(544,335)
+width = 95
+
+[node name="Motion" parent="Friend1"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Friend1"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Friend1"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Friend1"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Friend2" parent="." instance=ExtResource("10")]
+position = Vector2(439,335)
+width = 95
+
+[node name="Motion" parent="Friend2"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Friend2"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Friend2"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Friend2"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Friend3" parent="." instance=ExtResource("10")]
+position = Vector2(334,335)
+width = 95
+
+[node name="Motion" parent="Friend3"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Friend3"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Friend3"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Friend3"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Friend4" parent="." instance=ExtResource("10")]
+position = Vector2(229,335)
+width = 95
+
+[node name="Motion" parent="Friend4"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Friend4"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Friend4"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Friend4"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Friend5" parent="." instance=ExtResource("10")]
+position = Vector2(124,335)
+width = 95
+
+[node name="Motion" parent="Friend5"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Friend5"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Friend5"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Friend5"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Enemy1" parent="." instance=ExtResource("10")]
+position = Vector2(736,335)
+width = 95
+
+[node name="Motion" parent="Enemy1"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Enemy1"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Enemy1"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Enemy1"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Enemy2" parent="." instance=ExtResource("10")]
+position = Vector2(841,335)
+width = 95
+
+[node name="Motion" parent="Enemy2"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Enemy2"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Enemy2"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Enemy2"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Enemy3" parent="." instance=ExtResource("10")]
+position = Vector2(946,335)
+width = 95
+
+[node name="Motion" parent="Enemy3"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Enemy3"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Enemy3"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Enemy3"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Enemy4" parent="." instance=ExtResource("10")]
+position = Vector2(1051,335)
+width = 95
+
+[node name="Motion" parent="Enemy4"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Enemy4"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Enemy4"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Enemy4"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Enemy5" parent="." instance=ExtResource("10")]
+position = Vector2(1156,335)
+width = 95
+
+[node name="Motion" parent="Enemy5"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Stats" parent="Enemy5"]
+offset_top = 46.75
+offset_bottom = 70.75
+
+[node name="Stars" parent="Enemy5"]
+offset_top = -80.25
+offset_bottom = -56.25
+
+[node name="Seals" parent="Enemy5"]
+offset_top = 71.75
+offset_bottom = 103.75
+
+[node name="Speed1" parent="." instance=ExtResource("8")]
+offset_left = 1000
+offset_top = 110
+offset_right = 1048
+offset_bottom = 158
+glyph = "1x"
+
+[node name="Speed2" parent="." instance=ExtResource("8")]
+offset_left = 1077
+offset_top = 110
+offset_right = 1125
+offset_bottom = 158
+glyph = "2x"
+
+[node name="Speed3" parent="." instance=ExtResource("8")]
+offset_left = 1154
+offset_top = 110
+offset_right = 1202
+offset_bottom = 158
+glyph = "4x"
+
+[node name="BattleLog" type="RichTextLabel" parent="."]
+offset_left = 73
+offset_top = 542
+offset_right = 1208
+offset_bottom = 614
+theme_override_colors/default_color = Color(0.471,0.424,0.502,1)
+theme_override_font_sizes/normal_font_size = 16
+scroll_following = true
+mouse_filter = 2
+
+[node name="Selection" parent="Friend1"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Friend2"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Friend3"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Friend4"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Friend5"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Enemy1"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Enemy2"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Enemy3"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Enemy4"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="Selection" parent="Enemy5"]
+scale = Vector2(0.863636,0.863636)
+
+[node name="PreviewRelic1" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic2" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)
+
+[node name="PreviewRelic3" parent="Relics" instance=ExtResource("preview_relic")]
+metadata/preview_only = true
+custom_minimum_size = Vector2(32,32)

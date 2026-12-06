@@ -160,6 +160,22 @@
     },
     "repeatable": {
       "type": "boolean"
+    },
+    "presentation_effect_id": {
+      "type": "string",
+      "enum": [
+        "attack_buff",
+        "health_buff",
+        "healing",
+        "direct_damage",
+        "shield",
+        "debuff",
+        "retaliation",
+        "summoning",
+        "revival",
+        "copy",
+        "repeat"
+      ]
     }
   },
   "required": [

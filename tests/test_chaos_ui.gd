@@ -39,11 +39,7 @@ func test() -> void:
   game.run.apply_result("defeat")
   game.show_rewards()
   await capture("chaos-spoils-%d" % resolution.y)
-  var choice: Dictionary=game.run.rewards[0].choices.filter(func(e): return e.type=="pet")[0]
-  game.choose_spoils_destination(game.run.rewards[0].id,choice)
-  await capture("chaos-placement-%d" % resolution.y)
-  game.spoils_seal_choices(game.run.rewards[0].id,{"pet":{"seals":["thorns","vampiric","rebirth"]}},0)
-  await capture("chaos-conflict-%d" % resolution.y)
+  assert(game.run.rewards[0].choices.all(func(e):return e.type=="relic"))
   game.run.rewards=[{"id":game.run.battle_id+":retirement","type":"retirement","wins":10}]
   game.run.wins=10
   game.run.battles=12

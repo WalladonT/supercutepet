@@ -1,0 +1,51 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/pets/pet_actor.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/pets/hamster.png" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/stat_display.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/star_indicator.tscn" id="4"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/seal_widget.tscn" id="5"]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_ground.gd" id="6"]
+
+[ext_resource type="Script" path="res://scripts/ui/tooltip_area.gd" id="tooltip"]
+
+[ext_resource type="Texture2D" path="res://assets/seals/seal_tier_1_gray.png" id="preview_seal"]
+
+[node name="PetDisplay" type="Node2D"]
+script = ExtResource("1")
+width = 110.0
+
+[node name="Motion" type="Node2D" parent="."]
+
+[node name="Portrait" type="Sprite2D" parent="Motion"]
+texture = ExtResource("2")
+scale = Vector2(0.08771929825,0.08771929825)
+texture_filter = 2
+
+[node name="Stats" parent="." instance=ExtResource("3")]
+
+[node name="Stars" parent="." instance=ExtResource("4")]
+
+[node name="Seals" parent="." instance=ExtResource("5")]
+
+[node name="Inspect" type="Control" parent="."]
+script = ExtResource("tooltip")
+offset_left = -50
+offset_top = -55
+offset_right = 50
+offset_bottom = 55
+mouse_filter = 2
+
+[node name="Selection" type="Node2D" parent="."]
+script = ExtResource("6")
+
+[node name="Tier1" parent="Seals"]
+texture = ExtResource("preview_seal")
+
+[node name="ProgressStar" parent="Stars/Row"]
+visible = true

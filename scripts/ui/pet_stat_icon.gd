@@ -1,5 +1,6 @@
+@tool
 extends Control
-var heart: bool = false
+@export var heart: bool = false
 
 func _draw() -> void:
 	if heart:

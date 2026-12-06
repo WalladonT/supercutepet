@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_slot_view.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_drop_zone.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="3"]
+
+[sub_resource type="StyleBoxEmpty" id="Style1"]
+
+[node name="PetSlot" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 228
+offset_bottom = 200
+script = ExtResource("1")
+reserve = false
+
+[node name="DropZone" type="Panel" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 228
+offset_bottom = 160
+mouse_filter = 0
+script = ExtResource("2")
+theme_override_styles/panel = SubResource("Style1")
+
+[node name="Empty" type="Label" parent="."]
+offset_left = 70
+offset_top = 61
+offset_right = 160
+offset_bottom = 101
+mouse_filter = 2
+text = "+"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+autowrap_mode = 3
+visible = false
+
+[node name="Front" type="Label" parent="."]
+offset_left = 12
+offset_top = 11
+offset_right = 37
+offset_bottom = 31
+mouse_filter = 2
+text = "◂"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 0
+autowrap_mode = 3
+visible = false
+
+[node name="Pet" parent="." instance=ExtResource("3")]
+position = Vector2(114,89)

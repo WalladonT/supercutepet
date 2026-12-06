@@ -1,0 +1,397 @@
+[gd_scene format=3 uid="uid://v7pvok1y3o83"]
+
+[ext_resource type="Theme" uid="uid://bv36sd1scv33v" path="res://assets/ui/pastel_theme.tres" id="1"]
+[ext_resource type="Script" uid="uid://cppateeajsbl5" path="res://scripts/ui/editable_screen.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://d1pnrqrosows6" path="res://assets/ui/pastel/market.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/components/resource_bar.tscn" id="4"]
+[ext_resource type="Script" uid="uid://cu4u6thfba5t" path="res://scripts/ui/feedback_layer.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/shop.tres" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/reroll.tres" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/components/round_button.tscn" id="8"]
+[ext_resource type="Script" uid="uid://f2dx77xvrema" path="res://scripts/ui/hover_button.gd" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/battle.tres" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/pastel/freeze.tres" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/components/shop_offer.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/components/pet_slot.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/components/reserve_slot.tscn" id="14"]
+[ext_resource type="Shader" uid="uid://cynq5aadcnxp4" path="res://assets/ui/art_cutout.gdshader" id="cutout"]
+[ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[sub_resource type="StyleBoxFlat" id="Style1"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="Style2"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="Style3"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="Style4"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="ShaderMaterial" id="Cutout"]
+shader = ExtResource("cutout")
+
+[sub_resource type="StyleBoxEmpty" id="EmptyButton"]
+
+[node name="ShopScreen" type="Control" unique_id=718013045]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="PastelBackground" type="TextureRect" parent="." unique_id=845728440]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundWash" type="ColorRect" parent="." unique_id=1821375791]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.975, 0.94, 0)
+
+[node name="ResourceBar" parent="." unique_id=234172535 instance=ExtResource("4")]
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 90.0
+
+[node name="Feedback" type="Control" parent="." unique_id=1320163368]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="ShopPanel" type="Panel" parent="." unique_id=1766360797]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 177.0
+offset_right = 1252.0
+offset_bottom = 313.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style1")
+metadata/binding = true
+
+[node name="TeamPanel" type="Panel" parent="." unique_id=87256701]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 321.0
+offset_right = 1252.0
+offset_bottom = 563.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style2")
+metadata/binding = true
+
+[node name="ReservePanel" type="Panel" parent="." unique_id=246386132]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 564.0
+offset_right = 708.0
+offset_bottom = 654.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style3")
+metadata/binding = true
+
+[node name="ShopControlsPanel" type="Panel" parent="." unique_id=1476323451]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 105.0
+offset_right = 1252.0
+offset_bottom = 167.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style4")
+metadata/binding = true
+
+[node name="ShopBanner" type="TextureRect" parent="." unique_id=1138497063]
+texture_filter = 2
+material = SubResource("Cutout")
+layout_mode = 0
+offset_left = 45.0
+offset_top = 20.0
+offset_right = 215.0
+offset_bottom = 105.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+metadata/binding = true
+
+[node name="RerollButton" parent="." unique_id=1306785180 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 1168.0
+offset_top = 105.0
+offset_right = 1216.0
+offset_bottom = 153.0
+glyph = ""
+artwork = ExtResource("7")
+metadata/binding = true
+
+[node name="TeamHeading" type="Label" parent="." unique_id=1170431535]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 320.0
+offset_right = 398.0
+offset_bottom = 355.0
+theme_override_colors/font_color = Color(0.333, 0.263, 0.369, 1)
+theme_override_font_sizes/font_size = 25
+text = "Your cuddle crew"
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="NoticeLabel" type="Label" parent="." unique_id=1626625773]
+layout_mode = 0
+offset_left = 750.0
+offset_top = 555.0
+offset_right = 1210.0
+offset_bottom = 579.0
+theme_override_colors/font_color = Color(0.471, 0.424, 0.502, 1)
+theme_override_font_sizes/font_size = 13
+text = "Fresh finds for your friends."
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="MenuButton" parent="." unique_id=533881137 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 875.0
+offset_top = 641.0
+offset_right = 923.0
+offset_bottom = 689.0
+glyph = "‹"
+metadata/binding = true
+
+[node name="BattleButton" type="Button" parent="." unique_id=490388162]
+layout_mode = 0
+offset_left = 949.0
+offset_top = 626.0
+offset_right = 1228.0
+offset_bottom = 708.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("EmptyButton")
+theme_override_styles/pressed = SubResource("EmptyButton")
+theme_override_styles/hover = SubResource("EmptyButton")
+theme_override_styles/disabled = SubResource("EmptyButton")
+text = "Choose"
+script = ExtResource("9")
+metadata/binding = true
+
+[node name="BattleBanner" type="TextureRect" parent="BattleButton" unique_id=1912633909]
+texture_filter = 2
+material = SubResource("Cutout")
+layout_mode = 0
+offset_right = 279.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
+metadata/binding = true
+
+[node name="ShopLevelLabel" type="Label" parent="." unique_id=1315014725]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 119.0
+offset_right = 460.0
+offset_bottom = 147.0
+theme_override_colors/font_color = Color(0.333, 0.263, 0.369, 1)
+theme_override_font_sizes/font_size = 18
+text = "Level 2"
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="UpgradeButton" parent="." unique_id=2082096511 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 700.0
+offset_top = 105.0
+offset_right = 748.0
+offset_bottom = 153.0
+glyph = "↑"
+metadata/binding = true
+
+[node name="FreezeButton" parent="." unique_id=1505888351 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 946.0
+offset_top = 105.0
+offset_right = 994.0
+offset_bottom = 153.0
+glyph = ""
+artwork = ExtResource("11")
+metadata/binding = true
+
+[node name="FreezeLabel" type="Label" parent="." unique_id=866513894]
+layout_mode = 0
+offset_left = 855.0
+offset_top = 119.0
+offset_right = 940.0
+offset_bottom = 143.0
+theme_override_colors/font_color = Color(0.471, 0.424, 0.502, 1)
+theme_override_font_sizes/font_size = 16
+text = "Freeze"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/binding = true
+
+[node name="MoveButton" parent="." unique_id=969828745 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 834.0
+offset_top = 575.0
+offset_right = 882.0
+offset_bottom = 623.0
+glyph = "↔"
+metadata/binding = true
+
+[node name="InspectButton" parent="." unique_id=252245782 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 896.0
+offset_top = 575.0
+offset_right = 944.0
+offset_bottom = 623.0
+glyph = "i"
+metadata/binding = true
+
+[node name="SellButton" parent="." unique_id=961659363 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 1172.0
+offset_top = 575.0
+offset_right = 1220.0
+offset_bottom = 623.0
+glyph = "−"
+metadata/binding = true
+
+[node name="OffersCenter" type="CenterContainer" parent="." unique_id=2051842266]
+layout_mode = 0
+offset_top = 176.0
+offset_right = 1280.0
+offset_bottom = 310.0
+mouse_filter = 2
+
+[node name="Offers" type="HBoxContainer" parent="OffersCenter" unique_id=424909174]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PreviewOffer1" parent="OffersCenter/Offers" unique_id=11157258 instance=ExtResource("12")]
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewOffer2" parent="OffersCenter/Offers" unique_id=416111027 instance=ExtResource("12")]
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewOffer3" parent="OffersCenter/Offers" unique_id=1460832727 instance=ExtResource("12")]
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="Active1" parent="." unique_id=2089794276 instance=ExtResource("13")]
+anchors_preset = 0
+offset_left = 1000.0
+offset_top = 365.0
+offset_right = 1228.0
+offset_bottom = 565.0
+
+[node name="Active2" parent="." unique_id=169598023 instance=ExtResource("13")]
+anchors_preset = 0
+offset_left = 762.0
+offset_top = 365.0
+offset_right = 990.0
+offset_bottom = 565.0
+
+[node name="Active3" parent="." unique_id=304633897 instance=ExtResource("13")]
+anchors_preset = 0
+offset_left = 524.0
+offset_top = 365.0
+offset_right = 752.0
+offset_bottom = 565.0
+
+[node name="Active4" parent="." unique_id=345435768 instance=ExtResource("13")]
+anchors_preset = 0
+offset_left = 286.0
+offset_top = 365.0
+offset_right = 514.0
+offset_bottom = 565.0
+
+[node name="Active5" parent="." unique_id=909914119 instance=ExtResource("13")]
+anchors_preset = 0
+offset_left = 48.0
+offset_top = 365.0
+offset_right = 276.0
+offset_bottom = 565.0
+
+[node name="Reserve1" parent="." unique_id=1888737628 instance=ExtResource("14")]
+anchors_preset = 0
+offset_left = 65.0
+offset_top = 565.0
+offset_right = 255.0
+offset_bottom = 650.0
+
+[node name="Reserve2" parent="." unique_id=1865409276 instance=ExtResource("14")]
+anchors_preset = 0
+offset_left = 285.0
+offset_top = 565.0
+offset_right = 475.0
+offset_bottom = 650.0
+
+[node name="Reserve3" parent="." unique_id=1423320858 instance=ExtResource("14")]
+anchors_preset = 0
+offset_left = 505.0
+offset_top = 565.0
+offset_right = 695.0
+offset_bottom = 650.0
+
+[node name="Relics" type="HBoxContainer" parent="." unique_id=1680352570]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 665.0
+offset_right = 290.0
+offset_bottom = 697.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewRelic1" parent="Relics" unique_id=798055630 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewRelic2" parent="Relics" unique_id=1910414252 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="PreviewRelic3" parent="Relics" unique_id=814854777 instance=ExtResource("preview_relic")]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+metadata/preview_only = true
+
+[node name="RelicCollection" parent="." unique_id=1818553288 instance=ExtResource("8")]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 656.0
+offset_right = 358.0
+offset_bottom = 704.0
+glyph = "6"
+metadata/binding = true

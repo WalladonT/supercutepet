@@ -1,1 +1,12 @@
-res://scenes/main_menu.tscn
+res://scripts/core/catalog.gd
+res://scripts/core/chaos_run.gd
+res://scripts/core/ghost_snapshot.gd
+res://scripts/core/run_state.gd
+res://scripts/data/data_validator.gd
+res://scripts/ui/game.gd
+res://scripts/marketplace/marketplace_history_screen.gd
+res://scripts/marketplace/marketplace_repository.gd
+res://tests/test_marketplace.gd
+res://tests/test_marketplace_ui.gd
+res://assets/ui/pastel_theme.tres
+res://assets/ui/history_theme.tres

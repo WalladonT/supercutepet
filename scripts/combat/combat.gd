@@ -119,6 +119,8 @@ func raw_damage(target: Dictionary, amount: int, attacker: Dictionary, is_attack
 	if ctx.blocked>0:
 		emit_event("ability","%s blocks %d" % [title(target),ctx.blocked],target.uid)
 		events[-1]["blocked"] = target.uid
+		events[-1]["blocked_amount"] = mini(int(ctx.amount),int(ctx.blocked))
+		events[-1]["blocked_all"] = int(ctx.blocked)>=int(ctx.amount)
 	amount = maxi(0,int(ctx.amount)-int(ctx.blocked))
 	var effective: int = mini(target.hp,amount)
 	target.hp -= effective
@@ -217,6 +219,7 @@ func dispatch(trigger: String, owner: Dictionary, context: Dictionary = {}) -> v
 # Presentation records only; never read by simulation or effect resolution.
 func visual_activation(owner: Dictionary, entry: Dictionary, ability: Dictionary) -> void:
 	emit_event("activation",ability.name,str(owner.uid))
+	events[-1]["ability_id"] = ability.id
 	events[-1]["source"] = entry.source
 	events[-1]["seal_id"] = entry.get("seal_id","")
 	events[-1]["relic_id"] = entry.get("relic_id","")

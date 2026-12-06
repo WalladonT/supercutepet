@@ -1,0 +1,81 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_slot_view.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/ui/pet_drop_zone.gd" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="3"]
+
+[sub_resource type="StyleBoxEmpty" id="Style1"]
+
+[node name="ReserveSlot" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 190
+offset_bottom = 85
+script = ExtResource("1")
+reserve = true
+
+[node name="DropZone" type="Panel" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 190
+offset_bottom = 85
+mouse_filter = 0
+script = ExtResource("2")
+theme_override_styles/panel = SubResource("Style1")
+
+[node name="Empty" type="Label" parent="."]
+offset_left = 0
+offset_top = 28
+offset_right = 160
+offset_bottom = 63
+mouse_filter = 2
+text = "+"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+autowrap_mode = 3
+visible = false
+
+[node name="Caption" type="Label" parent="."]
+offset_left = 80
+offset_top = 0
+offset_right = 185
+offset_bottom = 18
+mouse_filter = 2
+text = "RESERVE"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.333,0.263,0.369,1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Pet" parent="." instance=ExtResource("3")]
+position = Vector2(40,45)
+width = 64
+
+[node name="Stats" parent="Pet"]
+offset_left = 45
+offset_top = -7
+offset_right = 137
+offset_bottom = 17
+
+[node name="Stars" parent="Pet"]
+offset_left = -40
+offset_top = -42
+offset_right = 80
+offset_bottom = -18
+scale = Vector2(0.75,0.75)
+
+[node name="Seals" parent="Pet"]
+offset_left = 46
+offset_top = 18
+offset_right = 142
+offset_bottom = 50
+scale = Vector2(0.75,0.75)
+
+[node name="Motion" parent="Pet"]
+scale = Vector2(0.581818,0.581818)
+
+[node name="Selection" parent="Pet"]
+scale = Vector2(0.581818,0.581818)

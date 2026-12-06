@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://scripts/presentation/particle_burst.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star.svg" id="2"]
+[node name="impact_burst" type="Node2D"]
+script = ExtResource("1")
+tint = Color(1,0.73,0.42,1)
+particle_texture = ExtResource("2")
+particle_count = 10
+lifetime = 0.34
+velocity = 90.0
+particle_scale = 0.35
+[node name="Particles" type="CPUParticles2D" parent="."]
+emitting = false
+one_shot = true
+explosiveness = 1.0
+texture = ExtResource("2")
+color = Color(1,0.73,0.42,1)

@@ -80,7 +80,7 @@ static func star_level(copies: int) -> int:
 
 static func permanent_copy(p: Dictionary) -> Dictionary:
 	var clean := pet(p.kind,str(p.uid))
-	for key in ["copies","stars","permanent_atk","permanent_hp","bonus_atk","bonus_hp","seals","modifiers"]:
+	for key in ["copies","stars","permanent_atk","permanent_hp","bonus_atk","bonus_hp","seals","modifiers","marketplace_origin"]:
 		if p.has(key): clean[key] = p[key].duplicate(true) if p[key] is Array or p[key] is Dictionary else p[key]
 	clean.stars = star_level(int(clean.copies))
 	return clean
