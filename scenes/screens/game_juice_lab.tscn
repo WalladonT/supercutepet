@@ -63,6 +63,7 @@ script = ExtResource("5")
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="."]
+theme_type_variation = &"GameHeading"
 
 offset_left = 50
 

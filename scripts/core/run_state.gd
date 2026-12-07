@@ -100,6 +100,10 @@ func upgrade_error() -> String:
 	if gold < upgrade_cost(): return "Need %d gold to upgrade (you have %d)." % [upgrade_cost(), gold]
 	return ""
 
+func auto_upgrade_shop() -> bool:
+	if phase != "shop" or shop_level >= Repo.levels() or last_upgrade_round == round_number or upgrade_cost() != 0: return false
+	return upgrade_shop()
+
 func upgrade_shop() -> bool:
 	var error: String = upgrade_error()
 	if error != "": return reject(error)
@@ -263,6 +267,7 @@ func move_pet(index: int, direction: int) -> bool:
 	return drop_pet(index, index + direction)
 
 func apply_result(result: String) -> void:
+	result = progression_result(result)
 	if phase != "shop" or not result in ["victory", "defeat", "draw"]: return
 	last_result = result
 	if result == "victory": wins += 1
@@ -282,6 +287,7 @@ func next_shop() -> void:
 	phase = "shop"
 	gold = mini(int(Repo.balance("gold_per_round",10)),int(Repo.balance("maximum_gold_capacity",10)))
 	shop_executor = Executor.new()
+	auto_upgrade_shop()
 	if shop_frozen:
 		while offers.size() < shop_capacity(): offers.append({})
 		for i in offers.size():
@@ -587,3 +593,6 @@ func roster_size() -> int:
 
 func owned_pets() -> Array:
 	return team.filter(func(p: Dictionary) -> bool: return not p.is_empty())
+
+static func progression_result(result: String) -> String:
+	return "victory" if result == "draw" and Repo.balance("draw_counts_as_win", true) else result

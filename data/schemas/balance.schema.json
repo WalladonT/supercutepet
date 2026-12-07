@@ -181,6 +181,11 @@
             },
             "allow_skip": {
               "type": "boolean"
+            },
+            "start_stage": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
             }
           },
           "required": [
@@ -305,6 +310,9 @@
         "allow_cross_tier_purchase"
       ],
       "additionalProperties": false
+    },
+    "draw_counts_as_win": {
+      "type": "boolean"
     }
   },
   "required": [

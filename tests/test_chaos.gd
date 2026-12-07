@@ -15,6 +15,7 @@ func _initialize() -> void:
   printerr(R.errors)
   quit(1)
   return
+ R.balance("chaos").spoils.start_stage=1
  var r=Run.new()
  r.new_run(100)
  check(r.team.size()==8,"five active and three reserve")
@@ -152,7 +153,7 @@ func run_extended() -> void:
    "missing_gold": bad.erase("gold")
    "bad_pet": bad.team[0].copies=-1
    "duplicate_relic": bad.owned_relics=["war_banner","war_banner"]
-   "forged_spoils": bad.chaos.rewards[0].choices[0]={"id":"relic:lucky_clover","type":"relic","relic":"lucky_clover"}
+   "forged_spoils": bad.chaos.rewards[0].choices[0]={"id":"relic:unknown_relic","type":"relic","relic":"unknown_relic"}
    "wrong_ruleset": bad.chaos.opponent.ruleset=-1
    "unknown_state": bad.chaos.gold=999999
   check(not Run.valid_chaos_save(bad),"reject "+mutation)

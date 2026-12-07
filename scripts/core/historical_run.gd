@@ -49,6 +49,7 @@ func commit_battle(path:String=SAVE_PATH,provider=null) -> bool:
   return reject("Could not save battle checkpoint; nothing was committed.")
  return flush_history(path)
 func apply_result(result:String) -> void:
+ result=progression_result(result)
  var previous_battles=battles
  super.apply_result(result)
  if battles==previous_battles: return

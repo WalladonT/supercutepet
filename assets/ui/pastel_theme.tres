@@ -1,5 +1,11 @@
 [gd_resource type="Theme" format=3 uid="uid://bv36sd1scv33v"]
 
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito-SemiBold.ttf" id="font_body"]
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito-Bold.ttf" id="font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito-ExtraBold.ttf" id="font_heading"]
+[ext_resource type="FontFile" path="res://assets/fonts/Baloo2-ExtraBold.ttf" id="font_stat"]
+[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="font_damage"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skcmx"]
 content_margin_left = 14.0
 content_margin_top = 8.0
@@ -135,6 +141,20 @@ expand_margin_right = 8.0
 expand_margin_bottom = 8.0
 
 [resource]
+default_font = ExtResource("font_body")
+Button/fonts/font = ExtResource("font_bold")
+GameBody/base_type = &"Label"
+GameBody/fonts/font = ExtResource("font_body")
+GameHeading/base_type = &"Label"
+GameHeading/fonts/font = ExtResource("font_heading")
+GameTooltip/base_type = &"Label"
+GameTooltip/fonts/font = ExtResource("font_body")
+GameStat/base_type = &"Label"
+GameStat/fonts/font = ExtResource("font_stat")
+GameDamage/base_type = &"Label"
+GameDamage/fonts/font = ExtResource("font_damage")
+GameButton/base_type = &"Button"
+GameButton/fonts/font = ExtResource("font_bold")
 default_font_size = 18
 AcceptDialog/styles/panel = SubResource("StyleBoxFlat_skcmx")
 Button/colors/font_color = Color(0.33333334, 0.2627451, 0.36862746, 1)

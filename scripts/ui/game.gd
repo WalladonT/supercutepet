@@ -544,16 +544,17 @@ func play_events(battle: Dictionary, token: int) -> void:
 					index += 1
 		await get_tree().create_timer(Presentation.delay(event,speed)).timeout
 	if token != playback_id: return
+	var display_result: String = Run.progression_result(battle.result)
 	for line in battle.teams:
 		for p in line:
-			if p.hp > 0: actors[p.uid].animate("victory" if (p.side==0 and battle.result=="victory") or (p.side==1 and battle.result=="defeat") else "defeat", speed)
-	music.cue("victory" if battle.result=="victory" else "defeat")
-	if battle.result=="victory":
+			if p.hp > 0: actors[p.uid].animate("victory" if (p.side==0 and display_result=="victory") or (p.side==1 and display_result=="defeat") else "defeat", speed)
+	music.cue("victory" if display_result=="victory" else "defeat")
+	if display_result=="victory":
 		VFX.spawn(screen,"victory_confetti",Vector2(640,210),speed)
 		Feedback.pulse(screen.get_node("ResourceBar/Trophy1"),speed)
-	elif battle.result=="defeat":Feedback.pulse(screen.get_node("ResourceBar/Heart1"),speed,Color("d2adba"))
-	music.battle_result(battle.result)
-	status.text = {"victory":"Victory! Your little crew did it.", "defeat":"Defeat. A little rest, then try again.", "draw":"A draw! Both crews gave their all."}[battle.result]
+	elif display_result=="defeat":Feedback.pulse(screen.get_node("ResourceBar/Heart1"),speed,Color("d2adba"))
+	music.battle_result(display_result)
+	status.text = {"victory":"Victory! Your little crew did it.", "defeat":"Defeat. A little rest, then try again.", "draw":"A draw! Both crews gave their all."}[display_result]
 	bind_button("SeeResults1",show_results,false)
 
 func show_results() -> void:
@@ -649,9 +650,6 @@ func shop_feedback(before: Dictionary) -> void:
 		var at=actor_point(actor)
 		if not old.has(pet.uid):
 			actor.animate("recruit",1)
-			if not Feel.reduced_motion and action_origin!=Vector2.ZERO:
-				actor.sprite.position=actor.rest_position+(action_origin-at)
-				actor.motion.parallel().tween_property(actor.sprite,"position",actor.rest_position,Feel.CONFIG.shop_transition_duration)
 			music.cue("purchase")
 		else:
 			var previous:Dictionary=old[pet.uid]
@@ -660,7 +658,7 @@ func shop_feedback(before: Dictionary) -> void:
 				actor.animate("upgrade" if upgraded else "merge",1)
 				Feedback.pulse(actor.stars.get_node("Row/GoldStars" if upgraded else "Row/ProgressStar"))
 				music.cue("upgrade" if upgraded else "merge")
-				var from=action_origin
+				var from=Vector2.ZERO
 				for donor in old:
 					if not actors.has(donor) and old[donor].kind==pet.kind:from=before.get("positions",{}).get(donor,at)
 				if from!=Vector2.ZERO:fly_item(load(Catalog.PETS[pet.kind].sprite),from,at,110)

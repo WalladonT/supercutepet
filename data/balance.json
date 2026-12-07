@@ -49,7 +49,8 @@
       "draw": true,
       "choice_count": 3,
       "relics": true,
-      "allow_skip": true
+      "allow_skip": true,
+      "start_stage": 11
     }
   },
   "maximum_gold_capacity": 10,
@@ -75,5 +76,6 @@
     "allow_reroll": false,
     "allow_listing_expiration": false,
     "allow_cross_tier_purchase": false
-  }
+  },
+  "draw_counts_as_win": true
 }

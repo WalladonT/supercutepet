@@ -123,7 +123,7 @@ func test() -> void:
  var milestones:Array=[]
  for victory in range(1,31):
   battle(final_run)
-  check(final_run.rewards.all(func(reward):return reward.type!="spoils"),"no opponent pet reward")
+  check(final_run.rewards.all(func(reward):return reward.type!="spoils" or reward.choices.all(func(entry):return entry.type=="relic")),"no opponent pet reward")
   if final_run.phase=="end":break
   for reward in final_run.rewards:
    if reward.type=="retirement":milestones.append(reward.wins)
@@ -146,7 +146,7 @@ func test() -> void:
  old.chaos.rewards.push_front({"id":legacy.battle_id+":spoils","type":"spoils","choices":[{"id":"pet:opponent","type":"pet","pet":old.chaos.opponent.team[0].duplicate(true)}]})
  check(legacy.repository().store.write(legacy.checkpoint_path,old),"legacy fixture writes")
  legacy=reload_run(legacy)
- check(legacy.rewards.all(func(reward):return reward.type!="spoils") and legacy.market.pending.is_empty(),"old pet reward skipped without retroactive market")
+ check(legacy.rewards.all(func(reward):return reward.type!="spoils" or reward.choices.all(func(entry):return entry.type=="relic")) and legacy.market.pending.is_empty(),"old pet reward skipped without retroactive market")
  check(FileAccess.file_exists(legacy.checkpoint_path+".pre-market-v9.bak"),"legacy backup retained")
  var config=R.documents.duplicate(true)
  for bad in [[6,6],[12,6],[0],[30]]:

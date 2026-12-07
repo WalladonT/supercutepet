@@ -35,6 +35,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Scroll/Rows"]
+theme_type_variation = &"GameHeading"
 
 text = "Select a recorded crew"
 

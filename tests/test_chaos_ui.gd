@@ -35,6 +35,10 @@ func test() -> void:
   game.show_shop()
   var snapshot: Dictionary=game.Run.Ghost.make([game.Catalog.pet("hamster","enemy")],["war_banner"],5,3,100)
   game.run.owned_relics=[]
+  game.run.claimed_rewards=[]
+  game.run.resolved_battles=[]
+  game.run.battles=10
+  game.run.round_number=11
   assert(game.run.start_battle(snapshot))
   game.run.apply_result("defeat")
   game.show_rewards()
@@ -59,3 +63,5 @@ func test() -> void:
  await process_frame
  print("CHAOS UI: %d checks, screenshots at both resolutions PASS" % checks)
  quit()
+
+

@@ -120,9 +120,9 @@ func _initialize() -> void:
  DirAccess.remove_absolute(root_path+"/statistics")
  var loaded=R.new();loaded.history_root=root_path
  check(loaded.load_run(second_path),"resume pending statistics")
- check(Stats.new(root_path).aggregate().summary.draws==1,"pending draw counted")
+ check(Stats.new(root_path).aggregate().summary.draws==0,"pending draw counted")
  write(second_path,pending)
- check(loaded.load_run(second_path) and Stats.new(root_path).aggregate().summary.draws==1,"lost result ACK is idempotent")
+ check(loaded.load_run(second_path) and Stats.new(root_path).aggregate().summary.draws==0,"lost result ACK is idempotent")
  var prior=run_at(root_path,800)
  var before=prior.save_data()
  check(not prior.commit_battle(base+"/absent/active.json") and prior.save_data()==before,"failed checkpoint restores RNG and permanent state")

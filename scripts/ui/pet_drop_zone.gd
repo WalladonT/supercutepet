@@ -42,7 +42,7 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(tint, 0.7), 1.3, true)
 	draw_set_transform(Vector2.ZERO)
 	if hovered and hint_text != "":
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = get_theme_font("font", "Label")
 		var text_width: float = font.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string(font, Vector2((size.x-text_width)*0.5, 33), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("756447") if hint_text == "Merge" else Color("497c69"))
 

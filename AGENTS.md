@@ -95,7 +95,7 @@ Do not modify files outside this project unless explicitly necessary and authori
 
 - Keep Relic definitions/reward settings in `data/relics.json` and `data/relic_rewards.json`, using the shared AbilityExecutor and registered effects. Relic magnitudes never scale with pet stars.
 - Relics have uncapped unique ownership. Offer configured choices every two completed battles, including surviving losses and draws. Tier weights follow battle-count progression in data. Persist exact offers and claim IDs.
-- Nonterminal reward order is opponent Relic spoils, scheduled Relic, retirement, any pending marketplace visit, then shop. Free opponent pet rewards and capture placement are removed. No terminal rewards.
+- Nonterminal reward order is pool Relic spoils (starting after completed stage 10), scheduled Relic, retirement, any pending marketplace visit, then shop. Free opponent pet rewards and capture placement are removed. No terminal rewards.
 - Quote prices before affordability checks; consume discounts only on successful transactions. Persist shop counters; reset battle counters per simulation. Preserve source/Relic/team/pet scope and event identity.
 - Echo Clock repeats only explicitly eligible innate battle-start abilities, using original parameters and caster stars once. Never repeat Seal/Relic effects or recursively trigger bonus attacks.
 - Preserve designer-edited canonical shop configuration rather than restoring legacy test defaults. Run `tests/test_relics.gd` and graphical `tests/test_relic_ui.gd`, plus affected data/combat/editor suites.
@@ -144,3 +144,7 @@ Do not modify files outside this project unless explicitly necessary and authori
 - Use the independent local repository, durable run receipt and recoverable pending journal. Recover before new runs, queries that expose availability, transactions or maintenance. Preserve sold receipts and historical prices; deleted listings are tombstones.
 - Do not implement online transport, premium currency or cosmetics. Local records are not trusted online evidence.
 - Run `tests/test_marketplace.gd`, `tests/test_marketplace_recovery.gd`, graphical `tests/test_marketplace_ui.gd`, balance-server tests and affected history/Chaos/scene suites in isolated `.qa` profiles.
+
+- Draws count as player victories for run progression, rewards, marketplace milestones, history and result presentation (`data/balance.json.draw_counts_as_win`). Preserve raw simulator draws for combat diagnostics; previously saved history is not rewritten.
+
+- Automatically upgrade shops when the discounted cost reaches zero, before new shop rolls; preserve freeze and one-upgrade-per-round rules. Pet purchases land at their destination with recruit bounce, without a travel tween.

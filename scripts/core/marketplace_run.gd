@@ -13,6 +13,7 @@ func new_run(seed_value:int=0) -> void:
  market={"pending":[],"completed":[],"visit":{},"operations":[]}
  super.new_run(seed_value)
 func apply_result(result:String) -> void:
+ result=progression_result(result)
  var previous=battles
  super.apply_result(result)
  if battles==previous or result!="victory" or phase=="end" or not Market.config().enabled:return
@@ -146,6 +147,7 @@ func load_run(path:String=SAVE_PATH) -> bool:
   if reward.type=="spoils":reward.choices=reward.choices.filter(func(entry):return entry.get("type")=="relic")
  rewards=rewards.filter(func(reward):return reward.type!="spoils" or not reward.choices.is_empty())
  sync_reward()
+ auto_upgrade_shop()
  flush_history(path)
  return save_run(path)
 static func valid_market(data:Dictionary) -> bool:

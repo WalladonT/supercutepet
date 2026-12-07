@@ -56,6 +56,7 @@ func start_battle(snapshot: Dictionary) -> bool:
  phase="battle"
  return true
 func apply_result(result: String) -> void:
+ result=progression_result(result)
  if phase!="battle" or battle_id=="" or battle_id in resolved_battles or result not in ["victory","defeat","draw"]: return
  resolved_battles.append(battle_id)
  last_result=result
@@ -70,14 +71,18 @@ func apply_result(result: String) -> void:
   finish_run("champion" if hearts>0 else "defeat")
   return
  var settings: Dictionary=Repo.balance("chaos").spoils
- if settings.enabled and settings[result]:
-  var choices: Array=[]
+ if settings.enabled and settings[result] and battles>=int(settings.get("start_stage",11)):
+  var pool: Dictionary={}
   if settings.relics:
-   for id in opponent.relics:
-    if id not in owned_relics: choices.append({"id":"relic:"+id,"type":"relic","relic":id})
+   for relic in Repo.table("relics").values():
+    if relic.enabled and relic.weight>0 and "roguelike" in relic.modes and relic.id not in owned_relics:
+     pool[relic.id]=relic.weight
   var rolled: Array=[]
-  while not choices.is_empty() and rolled.size()<int(settings.choice_count): rolled.append(choices.pop_at(rng.randi_range(0,choices.size()-1)))
-  if not rolled.is_empty(): rewards.append({"id":battle_id+":spoils","type":"spoils","choices":rolled})
+  while not pool.is_empty() and rolled.size()<int(settings.choice_count):
+   var relic_id: String=Relics.weighted(rng,pool)
+   pool.erase(relic_id)
+   rolled.append({"id":"relic:"+relic_id,"type":"relic","relic":relic_id})
+  if not rolled.is_empty(): rewards.append({"id":battle_id+":spoils","type":"spoils","source":"pool","choices":rolled})
  if battles%int(Repo.doc("relic_rewards").interval_battles)==0:
   var distribution: Dictionary=Repo.doc("relic_rewards").progression[0]
   for row in Repo.doc("relic_rewards").progression:
@@ -240,6 +245,7 @@ static func valid_chaos_save(data: Dictionary) -> bool:
    if reward.get("wins")!=data.wins or reward.wins not in c.retirement_seen: return false
    continue
   if not reward.get("choices") is Array or reward.choices.size()>3: return false
+  if reward.has("source") and reward.source!="pool": return false
   var choice_ids: Array=[]
   for entry in reward.choices:
    if reward.type=="relic":
@@ -251,7 +257,7 @@ static func valid_chaos_save(data: Dictionary) -> bool:
     if entry.get("type")=="pet":
      if not Ghost.valid_pet(entry.get("pet")) or entry.id!="pet:"+entry.pet.uid or entry.pet not in c.opponent.get("team",[]): return false
     elif entry.get("type")=="relic":
-     if not entry.get("relic") is String or entry.relic not in c.opponent.get("relics",[]) or entry.id!="relic:"+entry.relic: return false
+     if not entry.get("relic") is String or (not Repo.table("relics").has(entry.relic) if reward.get("source","")=="pool" else entry.relic not in c.opponent.get("relics",[])) or entry.id!="relic:"+entry.relic: return false
     else: return false
  return true
 

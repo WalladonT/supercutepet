@@ -39,6 +39,7 @@ autowrap_mode = 3
 position = Vector2(110,104)
 
 [node name="Price" type="Label" parent="."]
+theme_type_variation = &"GameStat"
 
 offset_left = 0
 

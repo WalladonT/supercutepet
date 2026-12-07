@@ -62,6 +62,7 @@ position = Vector2(165,110)
 visible = false
 
 [node name="PetName" type="Label" parent="."]
+theme_type_variation = &"GameHeading"
 offset_left = 15
 offset_top = 215
 offset_right = 315
