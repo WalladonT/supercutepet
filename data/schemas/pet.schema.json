@@ -27,7 +27,9 @@
       "enum": [
         "Common",
         "Rare",
-        "Epic"
+        "Epic",
+        "Legendary",
+        "Mythical"
       ]
     },
     "min_shop_level": {
@@ -60,6 +62,16 @@
       },
       "minItems": 0,
       "maxItems": 32
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "maxLength": 80
+      },
+      "maxItems": 20,
+      "uniqueItems": true
     }
   },
   "required": [

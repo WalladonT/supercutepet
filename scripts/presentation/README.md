@@ -50,3 +50,13 @@ Executed in isolated `.qa` APPDATA:
 - Actual Godot MCP inspected the lab scene tree and ran an isolated lab harness with an explicit success property, captured its runtime viewport and reported zero native errors/warnings. Screenshots were visually inspected, including 720p and 1080p CLI captures.
 
 Release visibility was checked through the debug/development gate; no exported release binary was built. Optional SFX cannot be audibly reviewed until assets are assigned. The update has not been committed to Git.
+
+## Supplied action SFX
+
+`assets/audio/sfx/` contains the 14 supplied MP3 clips. Config Sounds maps reroll, sell, sellcoin, upgrade (starup), freeze, and unfreeze (source spelling unfeeze). A successful sale layers sell + sellcoin; marketplace registration grants no gold and only plays sell. Sound Variants maps attack1–5 and click1–3, selecting randomly without immediate repeats. Pitch variation defaults to ±4.5% on SFX only, with an independent decorative RNG, existing buses, mute/volume, cooldown and eight-voice limit. Missing cues stay silent. Sources in Downloads are unchanged.
+
+## Battle review
+
+Pause/Resume freezes event playback, active tweens, pet idle motion and particle speed while UI tooltips and scrolling remain available. Collapsible sidebars show the accumulated event log on the left and two ranked portrait columns (damage dealt / damage taken) on the right. Ally bars are green and enemy bars red; each column scales against its current maximum. Hover a row for healing and attack totals. Both sidebars start collapsed and remain available during pause and after completion. Damage excludes overkill; healing excludes overheal. Counters live only on combat copies and event snapshots.
+
+Completion and Skip both retain the battlefield, reveal dimmed fainted pets for inspection, and offer Continue directly to rewards/shop or final run summary. The intermediate battle_result scene remains as an unused editable legacy asset. Detailed logs are held in this session, not archived in saves; reopening a completed checkpoint continues its pending reward/shop flow. Combat is still finalized before visual playback, so pause does not undo its saved outcome.

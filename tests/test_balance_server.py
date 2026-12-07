@@ -102,6 +102,29 @@ class EditorTests(unittest.TestCase):
         draft['balance']['marketplace']['victory_milestones']=[6,6,30]
         _,result=self.request('/api/validate',{'bundle':draft})
         self.assertTrue(result['errors'])
+    def test_pet_class_configuration(self):
+        draft=copy.deepcopy(self.baseline)
+        draft['pets']['items'][0]['classes']=['mammal','flying']
+        draft['balance']['pet_classes'][0]['bonuses'][0]['health']=3
+        draft['abilities']['items'][0]['effects'][0]['target_class']='mammal'
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertFalse(result['errors'])
+        draft['pets']['items'][0]['classes']=['unknown_class']
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertTrue(result['errors'])
+        draft=copy.deepcopy(self.baseline)
+        draft['balance']['pet_classes'][0]['bonuses'].append(copy.deepcopy(draft['balance']['pet_classes'][0]['bonuses'][0]))
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertTrue(result['errors'])
+    def test_five_rarities(self):
+        draft=copy.deepcopy(self.baseline)
+        for rarity in ['Legendary','Mythical']:
+            draft['pets']['items'][0]['rarity']=rarity
+            _,result=self.request('/api/validate',{'bundle':draft})
+            self.assertFalse(result['errors'])
+        draft['pets']['items'][0]['rarity']='Unknown'
+        _,result=self.request('/api/validate',{'bundle':draft})
+        self.assertTrue(result['errors'])
     def test_token_and_origin(self):
         self.assertEqual(self.request('/api/save',{},token=False)[0],403)
         self.assertEqual(self.request('/api/save',{},origin='https://example.com')[0],403)

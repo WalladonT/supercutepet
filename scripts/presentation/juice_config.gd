@@ -23,6 +23,7 @@ class_name GameJuiceConfig
 @export_range(1,64) var max_live_effects:int=24
 @export_group("Optional audio streams")
 @export var sounds:Dictionary[String,AudioStream]={"hover":null,"click":null,"purchase":null,"sell":null,"reroll":null,"freeze":null,"merge":null,"upgrade":null,"seal":null,"relic":null,"attack":null,"hit":null,"heavy_hit":null,"heal":null,"buff":null,"debuff":null,"block":null,"faint":null,"revive":null,"victory":null,"defeat":null}
+@export var sound_variants: Dictionary = {}
 @export_range(0,0.2) var pitch_variation:float=0.04
 @export_range(0.02,0.5) var sound_cooldown:float=0.08
 

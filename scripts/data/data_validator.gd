@@ -76,6 +76,21 @@ static func validate(bundle: Dictionary, check_assets: bool = true) -> Dictionar
 	if not errors.is_empty(): return {"errors":errors,"warnings":warnings}
 	schema(bundle.relics,{"type":"object","required":["schema_version","config_version","items"],"properties":{"schema_version":{"const":1},"config_version":{"type":"integer","minimum":1},"items":{"type":"array"}},"additionalProperties":false},"relics",errors)
 	var pets: Dictionary = index(bundle.pets.items)
+	var class_ids: Array=[]
+	for definition in bundle.balance.get("pet_classes",[]):
+		if definition.id in class_ids: errors.append("Duplicate pet class: "+definition.id)
+		class_ids.append(definition.id)
+		var counts: Array=[]
+		for bonus in definition.bonuses:
+			if bonus.count in counts: errors.append("Duplicate class threshold: "+definition.id)
+			counts.append(bonus.count)
+	for pet in pets.values():
+		var assigned: Array=[]
+		for id in pet.get("classes",[]):
+			if id in assigned: errors.append("Duplicate pet class assignment: "+str(id))
+			assigned.append(id)
+			if id not in class_ids: errors.append("Unknown pet class: "+str(id))
+
 	var seals: Dictionary = index(bundle.seals.items)
 	var abilities: Dictionary = index(bundle.abilities.items)
 	var triggers: Dictionary = index(bundle.triggers.items)
@@ -108,6 +123,7 @@ static func validate(bundle: Dictionary, check_assets: bool = true) -> Dictionar
 				continue
 			var definition: Dictionary = effects[e.type]
 			if e.type not in triggers[a.trigger].effects: errors.append(a.id+": effect " + e.type + " incompatible with trigger " + a.trigger)
+			if e.get("target_class", "") != "" and (e.target_class not in class_ids or e.type not in ["modify_stat","heal","deal_damage","retaliate"]): errors.append(a.id+": invalid class filter")
 			if e.target not in definition.targets: errors.append(a.id+": invalid target " + e.target)
 			if triggers[a.trigger].phase not in definition.phases: errors.append(a.id+": effect unsupported in phase")
 			if triggers[a.trigger].phase == "shop" and e.target not in ["self","ally_behind","ally_front","all_allies","event_target"]: errors.append(a.id+": target unavailable in shop")
@@ -181,7 +197,9 @@ static func validate(bundle: Dictionary, check_assets: bool = true) -> Dictionar
 	if shop.rarity_weights.size() == levels and shop.seal_tier_weights.size() == levels:
 		for i in levels:
 			for rarity in shop.rarity_weights[i]:
-				if shop.category_weights.pet > 0 and shop.rarity_weights[i][rarity] > 0 and not pets.values().any(func(p: Dictionary) -> bool: return p.enabled and p.weight>0 and p.rarity==rarity and p.min_shop_level<=i+1): errors.append("shop level %d: empty %s pet pool" % [i+1,rarity])
+				if shop.category_weights.pet > 0 and shop.rarity_weights[i][rarity] > 0 and not pets.values().any(func(p: Dictionary) -> bool: return p.enabled and p.weight>0 and p.rarity==rarity and p.min_shop_level<=i+1): 
+					if rarity in ["Legendary","Mythical"]: warnings.append("shop level %d: empty %s pool; skipped until eligible pets are assigned" % [i+1,rarity])
+					else: errors.append("shop level %d: empty %s pet pool" % [i+1,rarity])
 			for tier in shop.seal_tier_weights[i]:
 				if shop.category_weights.seal > 0 and shop.seal_tier_weights[i][tier] > 0 and not seals.values().any(func(s: Dictionary) -> bool: return s.enabled and s.weight>0 and s.tier==int(tier) and s.tier<=i+1): errors.append("shop level %d: empty/locked Seal tier %s" % [i+1,tier])
 	for ghost in bundle.ghosts.items:

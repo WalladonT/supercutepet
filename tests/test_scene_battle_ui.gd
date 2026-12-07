@@ -36,6 +36,24 @@ func test() -> void:
  assert(repository.save_ghost(snapshot))
  game.speed=4
  game.begin_battle()
+ assert(not game.screen.get_node("LogSidebar").visible and not game.screen.get_node("Performance").visible)
+ game.screen.get_node("LogToggle").pressed.emit()
+ game.screen.get_node("StatsToggle").pressed.emit()
+ assert(game.screen.get_node("LogSidebar").visible and game.screen.get_node("Performance").visible)
+ var panel=game.screen.get_node("Performance")
+ assert(panel.rows.size()==12,"two portrait metric rows per pet")
+ for key in panel.rows:
+  var row=panel.rows[key]
+  assert(row.get_node("Portrait").texture!=null)
+  var color=row.get_node("Values/Bar").get_theme_stylebox("fill").bg_color
+  assert(color==panel.ally_color or color==panel.enemy_color)
+ game.toggle_battle_pause()
+ var paused_log=game.battle_log.get_parsed_text()
+ var paused_stats=game.screen.get_node("Performance").text
+ await create_timer(0.4).timeout
+ assert(game.battle_log.get_parsed_text()==paused_log and game.screen.get_node("Performance").text==paused_stats,"pause freezes event and performance progress")
+ assert(game.actors.values()[0].inspect_hover.mouse_filter==Control.MOUSE_FILTER_PASS)
+ game.toggle_battle_pause()
  await create_timer(0.25).timeout
  await capture("scene-battle-animation")
  assert(game.run.opponent.source=="local" and game.actors.size()==6,"local ghost playback with isolated enemy IDs")
@@ -46,8 +64,10 @@ func test() -> void:
  assert(game.screen.get_node("SeeResults1").visible,"playback completes")
  assert(game.run.battles==1 and game.run.last_result=="victory")
  await capture("scene-battle-complete")
+ assert(game.battle_finished and game.battle_log.get_parsed_text().count("\n")>1)
+ assert(game.screen.get_node("Performance").text.contains("Dealt"))
  game.screen.get_node("SeeResults1").pressed.emit()
- assert(game.screen.name=="BattleResult")
+ assert(game.screen.name!="BattleResult" and game.run.phase=="shop","continue bypasses old result screen")
  var loaded=game.Run.new()
  loaded.history_root=game.history_root
  assert(loaded.load_run() and loaded.battles==1 and loaded.last_result=="victory")

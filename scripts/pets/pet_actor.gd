@@ -63,7 +63,8 @@ func setup(p: Dictionary, at: Vector2, mirrored: bool, _display_width: float = 1
 	star_level=int(p.get("stars",1))
 	rarity_color=PetCatalog.RARITY_COLORS[PetCatalog.PETS[p.kind].rarity]
 	$Motion/Portrait.texture=portrait_override if portrait_override else load(PetCatalog.PETS[p.kind].sprite)
-	$Stars/Rarity.color=rarity_color
+	$Stars/Rarity.visible=false
+	$Selection.rarity_tint=rarity_color
 	$Motion/Portrait.flip_h=mirrored
 	stars.setup(p)
 	seal_widget.setup(p)

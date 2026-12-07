@@ -7,6 +7,8 @@ func _initialize() -> void:
 	# compatibility; intentional upgraded innate changes are tested separately.
 	R.load_disk()
 	var legacy: Dictionary = R.documents.duplicate(true)
+	# Historical fixtures predate team class bonuses.
+	for definition in legacy.balance.get("pet_classes",[]): definition.enabled=false
 	for ability in legacy.abilities.items:
 		for effect in ability.effects: effect.erase("scaling")
 	if not R.install(legacy):

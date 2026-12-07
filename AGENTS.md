@@ -148,3 +148,9 @@ Do not modify files outside this project unless explicitly necessary and authori
 - Draws count as player victories for run progression, rewards, marketplace milestones, history and result presentation (`data/balance.json.draw_counts_as_win`). Preserve raw simulator draws for combat diagnostics; previously saved history is not rewritten.
 
 - Automatically upgrade shops when the discounted cost reaches zero, before new shop rolls; preserve freeze and one-upgrade-per-round rules. Pet purchases land at their destination with recruit bounce, without a travel tween.
+
+- Pet classes live in balance.pet_classes and pets[].classes. Active pets count once per class; highest threshold replaces lower tiers, different classes stack. Apply fixed team bonuses before battle-start abilities through shared modify_stat; never persist them. Effects may filter targets with target_class. Run tests/test_pet_classes.gd plus data/scaling/Relic/history tests when changing this system.
+
+- Pet rarities: Common/green, Rare/light blue, Epic/purple, Legendary/orange, Mythical/red. Reusable pet ground shadows show rarity; preserve star colors. Shop weights remain data-driven; empty Legendary/Mythical pools warn and are excluded. Existing pet assignments remain designer-owned.
+
+- Battle playback supports Pause/Resume with live cumulative performance and scrollable logs. Retain the battlefield after completion/skip for inspection; Continue goes directly to rewards/shop or final run summary. Combat metrics are presentation-only on cloned pets, never saved permanent stats. Detailed logs remain session-local. Run tests/test_battle_metrics.gd and test_scene_battle_ui.gd for changes.

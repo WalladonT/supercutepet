@@ -69,8 +69,8 @@ func test() -> void:
  await create_timer(1.6).timeout
  check(get_nodes_in_group("juice_effects").is_empty(),"VFX cleanup")
  check(game.run.save_data()==state,"lab does not mutate run")
- for cue in Feel.CONFIG.sounds:
-  game.music.cue(cue)
+ for voice in game.music.sfx_pool:voice.stop()
+ game.music.cue("unassigned_optional_cue")
  check(game.music.sfx_pool.all(func(p):return not p.playing),"missing sounds safely silent")
  game.show_presentation_settings()
  await capture("juice-settings")

@@ -12,7 +12,7 @@ static func stars(p: Dictionary) -> String:
  return "%d-star • %s" % [int(p.get("stars",1)), C.merge_progress(p)]
 
 static func pet(p: Dictionary) -> String:
- return "%s • %s\n%s\nBase ATK / HP: %d / %d   •   Current: %d / %d\n\n%s — %s\n\n%s" % [C.PETS[p.kind].name,C.PETS[p.kind].rarity,stars(p),C.PETS[p.kind].atk,C.PETS[p.kind].hp,p.get("atk",C.attack(p)),p.get("hp",C.health(p)),C.Repo.ability_text(C.PETS[p.kind].abilities,true),C.Repo.ability_text(C.PETS[p.kind].abilities,false,int(p.get("stars",1))),S.description(p)]
+ return "Classes: " + ", ".join(C.PETS[p.kind].get("classes",[])) + "\n" + "%s • %s\n%s\nBase ATK / HP: %d / %d   •   Current: %d / %d\n\n%s — %s\n\n%s" % [C.PETS[p.kind].name,C.PETS[p.kind].rarity,stars(p),C.PETS[p.kind].atk,C.PETS[p.kind].hp,p.get("atk",C.attack(p)),p.get("hp",C.health(p)),C.Repo.ability_text(C.PETS[p.kind].abilities,true),C.Repo.ability_text(C.PETS[p.kind].abilities,false,int(p.get("stars",1))),S.description(p)]
 
 static func seal(id: String, tier: int, context: String = "Equipped") -> String:
  if id == "": return "Empty Tier %s socket\nAccepts one permanent Seal of this tier." % S.ROMAN[tier]

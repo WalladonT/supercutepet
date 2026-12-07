@@ -14,7 +14,10 @@
       "abilities": [
         "hamster_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "mammal"
+      ]
     },
     {
       "atk": 2,
@@ -29,7 +32,10 @@
       "abilities": [
         "penguin_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "bird"
+      ]
     },
     {
       "atk": 4,
@@ -44,7 +50,10 @@
       "abilities": [
         "bunny_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "mammal"
+      ]
     },
     {
       "atk": 3,
@@ -59,7 +68,11 @@
       "abilities": [
         "duck_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "bird",
+        "flying"
+      ]
     },
     {
       "atk": 2,
@@ -74,7 +87,10 @@
       "abilities": [
         "turtle_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "reptile"
+      ]
     },
     {
       "atk": 4,
@@ -89,7 +105,10 @@
       "abilities": [
         "cat_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "mammal"
+      ]
     },
     {
       "atk": 3,
@@ -104,7 +123,10 @@
       "abilities": [
         "raccoon_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "mammal"
+      ]
     },
     {
       "atk": 5,
@@ -119,7 +141,10 @@
       "abilities": [
         "dragon_ability"
       ],
-      "enabled": true
+      "enabled": true,
+      "classes": [
+        "flying"
+      ]
     }
   ]
 }

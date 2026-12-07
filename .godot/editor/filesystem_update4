@@ -10,3 +10,16 @@ res://scripts/core/historical_run.gd
 res://scripts/core/marketplace_run.gd
 res://scripts/core/run_state.gd
 res://scripts/ui/game.gd
+res://scripts/combat/ability_scaling.gd
+res://scripts/combat/combat.gd
+res://scripts/combat/effect_registry.gd
+res://scripts/data/data_validator.gd
+res://scripts/ui/hover_info.gd
+res://scripts/core/catalog.gd
+res://scripts/pets/pet_actor.gd
+res://scripts/ui/pet_ground.gd
+res://scenes/components/pet_display.tscn
+res://resources/presentation/game_juice_config.tres
+res://scripts/audio/game_music.gd
+res://scripts/marketplace/marketplace_screen.gd
+res://scripts/ui/battle_performance.gd

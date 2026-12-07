@@ -281,7 +281,7 @@ function renderRoster(w){
   const panel=el('section',{
     class:'panel list-panel'
   });
-  const filterOptions=['','enabled','disabled',...(tab==='pets'?['Common','Rare','Epic']:['seals','relics'].includes(tab)?['1','2','3']:[])];
+  const filterOptions=['','enabled','disabled',...(tab==='pets'?['Common','Rare','Epic','Legendary','Mythical']:['seals','relics'].includes(tab)?['1','2','3']:[])];
   panel.append(el('div',{
     class:'filters'
   },el('input',{
@@ -400,10 +400,11 @@ function renderItem(panel,p){
     type:'textarea',wide:true
   }));
   if(tab==='pets'){
+    for(const c of bundle.balance.pet_classes||[])grid.append(field('Class: '+c.name,(p.classes||[]).includes(c.id),v=>change(()=>p.classes=v?[...new Set([...(p.classes||[]),c.id])]:(p.classes||[]).filter(id=>id!==c.id)),{type:'checkbox'}));
     grid.append(itemField(p,'sprite','Sprite asset',{
       choices:assetPaths,wide:true
     }),itemField(p,'rarity','Rarity',{
-      choices:['Common','Rare','Epic']
+      choices:['Common','Rare','Epic','Legendary','Mythical']
     }),itemField(p,'min_shop_level','Minimum shop level',{
       type:'number',min:1,max:bundle.shop.offer_counts.length
     }),itemField(p,'atk','Base ATK',{
@@ -429,7 +430,7 @@ function renderItem(panel,p){
   }else{
     grid.append(itemField(p,'trigger','Trigger',{
       choices:bundle.triggers.items.map(t=>({
-        value:t.id,label:t.name
+        value:t.id,label:triggerLabel(t)
       }))
     }),itemField(p,'priority','Execution priority',{
       type:'number',min:-1000,max:1000,hint:'Lower numbers execute first; equal priority keeps source order.'
@@ -488,6 +489,7 @@ function paramFields(node,spec,callback){
   return grid
 }
 function renderBuilder(panel,p){
+  renderSkillCode(panel,p);
   panel.append(field('Ability preview / new effect source',abilitySource(),v=>{previewSource=v;render()},{choices:[{value:'innate',label:'Innate pet ability'},{value:'seal',label:'Seal (no star scaling)'},{value:'relic',label:'Relic (no star scaling)'}]}),abilityPreview(p,abilitySource()));
   const t=triggers()[p.trigger];
   panel.append(el('p',{
@@ -528,6 +530,7 @@ function renderBuilder(panel,p){
   })));
   p.effects.forEach((e,i)=>{
     const spec=effects()[e.type];
+    if(['modify_stat','heal','deal_damage','retaliate'].includes(e.type))panel.append(field('Target class filter',e.target_class||'',v=>change(()=>e.target_class=v),{choices:[{value:'',label:'All classes'},...(bundle.balance.pet_classes||[]).map(c=>({value:c.id,label:c.name}))]}));
     panel.append(el('div',{
       class:'effect'
     },el('div',{
@@ -568,7 +571,7 @@ function renderBuilder(panel,p){
 }
 function summary(a){
   const parts=a.effects.map(e=>{
-    const p=e.parameters,t=title(e.target).toLowerCase();
+    const p=e.parameters,t=title(e.target).toLowerCase()+(e.target_class?" of class "+e.target_class:"");
     switch(e.type){
       case'modify_stat':return `give ${t} +${p.attack} ATK / +${p.health} HP (${p.duration}${p.scale==='seal_count'?', per equipped Seal':''})`;
       case'heal':return `heal ${t} by ${p.amount} HP${p.damage_ratio?' plus '+Math.round(p.damage_ratio*100)+'% effective damage, rounded up':''}`;
@@ -627,6 +630,7 @@ function renderRegistry(w){
   w.append(grid)
 }
 function renderBalance(w){
+  renderClasses(w);
   const b=bundle.balance;
   const groups={
     'Run':['starting_gold','gold_per_round','team_size','starting_hearts','required_wins'],'Economy':['pet_price','sell_refund','reroll_cost'],'Combat limits':['max_exchanges','max_trigger_depth','max_ability_activations'],'Versioning':['balance_version','combat_ruleset_version']
@@ -947,4 +951,65 @@ function renderRelicRewards(w){
  }
  panel.append(el('button',{text:'Add stage',onclick:()=>change(()=>r.progression.push({battle:r.progression.at(-1).battle+10,tier_weights:{'1':0,'2':20,'3':80},guaranteed_tier:0}))}));
  w.append(panel);
+}
+
+// Structured skill code is data, never executable JavaScript or GDScript.
+const skillCodeDrafts = new Map();
+function triggerLabel(t){
+  const names={after_damage:'Take damage (including a lethal hit)',after_survive_damage:'Take damage and survive',after_ally_attack:'Friend attacks',before_receive_attack:'Before receiving an attack',after_deal_damage:'Deal damage',after_ally_faint:'Friend faints'};
+  return (names[t.id]||t.name)+' · '+t.id;
+}
+function renderSkillCode(panel,p){
+  const box=el('details',{class:'skill-code'});
+  const key=p.id, current=JSON.stringify(p,null,2);
+  const draft=skillCodeDrafts.get(key)||{text:current,base:JSON.stringify(bundle)};
+  skillCodeDrafts.set(key,draft);
+  const area=el('textarea',{value:draft.text,rows:22,spellcheck:false,'aria-label':'Skill JSON code',oninput:e=>{draft.text=e.target.value;}});
+  const status=el('p',{class:'hint',role:'status'});
+  const example=(trigger)=>{
+    const next=clone(p);
+    next.trigger=trigger;
+    next.conditions=[{type:'alive',parameters:{}}];
+    if(trigger==='after_survive_damage')next.conditions.push({type:'hp_below',parameters:{ratio:0.5}});
+    const effect=defaultEffect('modify_stat');
+    effect.target='self';effect.parameters.attack=2;effect.parameters.health=0;effect.parameters.duration='battle';
+    next.effects=[effect];next.limits={times_per_battle:3,times_per_exchange:1};
+    draft.text=JSON.stringify(next,null,2);draft.base=JSON.stringify(bundle);area.value=draft.text;
+    status.textContent='Example loaded into code only. Adjust it, then Validate & apply to draft.';
+  };
+  box.append(el('summary',{text:'Skill code · editable JSON / IF conditions'}),el('p',{text:'WHEN trigger fires → IF every condition passes → THEN effects execute in order. HP ratio 0.5 means 50%. Multiple abilities can express separate branches. This is structured JSON, not executable script.'}),el('p',{class:'hint',text:'Take damage and Friend attacks are supported now. Friend attacks excludes the owner. Take damage requires actual HP damage; a fully blocked hit does not trigger it. Use Alive when the owner must survive.'}),el('div',{class:'toolbar'},el('button',{text:'Example: hurt below 50% HP → gain ATK',onclick:()=>example('after_survive_damage')}),el('button',{text:'Example: friend attacks → gain ATK',onclick:()=>example('after_ally_attack')})),area,el('div',{class:'toolbar'},el('button',{text:'Reload code from form',onclick:()=>{
+    if(area.value!==JSON.stringify(p,null,2)&&!confirm('Replace the code buffer with the current form?'))return;
+    draft.text=JSON.stringify(p,null,2);draft.base=JSON.stringify(bundle);area.value=draft.text;status.textContent='Code refreshed.';
+  }}),el('button',{text:'Validate & apply to draft',onclick:async e=>{
+    const button=e.currentTarget;button.disabled=true;
+    try{
+      const parsed=JSON.parse(area.value);
+      if(!parsed||Array.isArray(parsed)||parsed.id!==p.id)throw Error('Keep the existing skill ID. Use Add or Duplicate to create a different skill.');
+      if(JSON.stringify(bundle)!==draft.base)throw Error('The form or bundle changed. Copy your code, reload from form, and reconcile before applying.');
+      const before=JSON.stringify(bundle),submitted=area.value,snapshot=clone(bundle);
+      snapshot.abilities.items[snapshot.abilities.items.findIndex(a=>a.id===p.id)]=parsed;
+      const result=await api('/api/validate',{bundle:snapshot});
+      if(result.errors.length)throw Error(result.errors.join('\n'));
+      if(JSON.stringify(bundle)!==before||area.value!==submitted)throw Error('Edits changed during validation. Validate again.');
+      skillCodeDrafts.delete(key);
+      change(()=>{bundle=snapshot;});
+      message('Skill code applied to the draft. Use Save to project to write it to disk.');
+    }catch(error){status.textContent=error.message;status.className='error';}
+    finally{button.disabled=false;}
+  }})),status,el('p',{class:'hint',text:'Code buffers remain in this tab while you switch views, but are not saved across browser reloads. Apply first. Applying supports Undo; Save to project still validates the whole bundle.'}));
+  panel.append(box);
+}
+
+function renderClasses(w){
+ const panel=el('section',{class:'panel'},el('h2',{text:'Pet classes & team bonuses'}),el('p',{text:'Active pets only; each pet counts once per class. Highest reached tier replaces lower tiers. Different classes stack. Bonuses apply to the whole team before innate battle-start skills and last for this battle only.'}));
+ for(const c of bundle.balance.pet_classes||[]){
+  const card=el('section',{class:'effect'},el('h3',{text:c.id}),field('Name',c.name,v=>change(()=>c.name=v)),field('Enabled',c.enabled,v=>change(()=>c.enabled=v),{type:'checkbox'}));
+  c.bonuses.forEach((b,i)=>card.append(el('div',{class:'form-grid'},...['count','attack','health'].map(k=>field(k==='count'?'Required active pets':k==='attack'?'Team ATK bonus':'Team HP bonus',b[k],v=>change(()=>b[k]=v),{type:'number',min:k==='count'?1:0,max:k==='count'?5:1000,step:1})),el('button',{text:'Remove threshold',onclick:()=>change(()=>c.bonuses.splice(i,1))}))));
+  card.append(el('button',{text:'Add threshold',disabled:c.bonuses.length>=5,onclick:()=>change(()=>c.bonuses.push({count:[1,2,3,4,5].find(n=>!c.bonuses.some(b=>b.count===n)),attack:0,health:0}))}));panel.append(card);
+ }
+ const id=el('input',{placeholder:'new_class_id','aria-label':'New class ID'});
+ panel.append(id,el('button',{text:'Add class',onclick:()=>{
+  const value=id.value.trim();if(!/^[a-z][a-z0-9_]*$/.test(value)|| (bundle.balance.pet_classes||[]).some(c=>c.id===value)){message('Use a unique lowercase class ID.',true);return;}
+  change(()=>{bundle.balance.pet_classes??=[];bundle.balance.pet_classes.push({id:value,name:title(value),enabled:true,bonuses:[]});});
+ }}));w.append(panel);
 }

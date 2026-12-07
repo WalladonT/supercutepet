@@ -35,6 +35,8 @@ static func targets(host: Variant, p: Dictionary, ctx: Dictionary, selector: Str
 static func execute(host: Variant, p: Dictionary, ctx: Dictionary, e: Dictionary, name: String) -> bool:
 	var args: Dictionary = e.parameters
 	var selected: Array = targets(host,p,ctx,e.target)
+	if e.get("target_class", "") != "":
+		selected = selected.filter(func(pet): return preload("res://scripts/combat/pet_classes.gd").has_class(pet,e.target_class))
 	if selected.is_empty(): return false
 	var applied: bool = false
 	for target in selected:

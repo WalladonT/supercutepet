@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "balance_revision": "7",
+  "balance_revision": "9",
   "game_version": "0.1.0",
   "display_name": "Past Self",
   "development_ui": true,

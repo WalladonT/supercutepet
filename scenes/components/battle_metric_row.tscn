@@ -1,0 +1,25 @@
+[gd_scene format=3]
+[node name="MetricRow" type="HBoxContainer"]
+custom_minimum_size = Vector2(155,38)
+theme_override_constants/separation = 5
+[node name="Portrait" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(34,34)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+[node name="Values" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+mouse_filter = 2
+[node name="Number" type="Label" parent="Values"]
+layout_mode = 2
+theme_type_variation = &"GameStat"
+theme_override_font_sizes/font_size = 15
+mouse_filter = 2
+[node name="Bar" type="ProgressBar" parent="Values"]
+custom_minimum_size = Vector2(100,9)
+layout_mode = 2
+show_percentage = false
+mouse_filter = 2

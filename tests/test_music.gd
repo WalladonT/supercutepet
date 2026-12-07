@@ -55,8 +55,8 @@ func test() -> void:
  game.run.next_shop()
  game.show_shop()
  check(music.current_track=="shop" and music.player.playing,"next shop resumes cafe music")
- game.run.last_result="defeat"
- game.show_results()
+ # Defeat audio is now handled directly on the retained battlefield.
+ music.battle_result("defeat")
  check(not music.player.playing,"defeat does not play victory cue")
  game.show_menu()
  check(music.current_track=="" and not music.player.playing,"menu stops music")
@@ -69,6 +69,7 @@ func test() -> void:
  silence.resize(11025)
  silence.fill(128)
  sound.data=silence
+ for voice in music.sfx_pool:voice.stop()
  music.sounds["hit"]=sound
  music.last_cues.clear()
  music.muted=false

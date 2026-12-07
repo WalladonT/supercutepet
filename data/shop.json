@@ -23,27 +23,37 @@
     {
       "Common": 100,
       "Rare": 0,
-      "Epic": 0
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythical": 0
     },
     {
       "Common": 70,
       "Rare": 30,
-      "Epic": 0
+      "Epic": 0,
+      "Legendary": 0,
+      "Mythical": 0
     },
     {
       "Common": 50,
       "Rare": 48,
-      "Epic": 2
+      "Epic": 2,
+      "Legendary": 0,
+      "Mythical": 0
     },
     {
       "Common": 35,
       "Rare": 50,
-      "Epic": 15
+      "Epic": 12,
+      "Legendary": 3,
+      "Mythical": 0
     },
     {
       "Common": 10,
       "Rare": 50,
-      "Epic": 40
+      "Epic": 32,
+      "Legendary": 6,
+      "Mythical": 2
     }
   ],
   "seal_tier_weights": [

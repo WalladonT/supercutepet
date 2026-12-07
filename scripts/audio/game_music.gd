@@ -62,6 +62,7 @@ signal cue_requested(kind: String)
 var muted: bool = false
 var sounds: Dictionary = {}
 var last_cues: Dictionary = {}
+var last_variants: Dictionary = {}
 var effects_player: AudioStreamPlayer
 func apply_volumes() -> void:
  player.volume_db=-8.0
@@ -81,12 +82,20 @@ func cue(kind: String) -> void:
  if now-int(last_cues.get(kind,-1000))<int(Feel.CONFIG.sound_cooldown*1000):return
  last_cues[kind]=now
  cue_requested.emit(kind)
- if muted or not sounds.get(kind) is AudioStream:return
+ if muted:return
+ var stream:AudioStream=sounds.get(kind)
+ var variants:Array=Feel.CONFIG.sound_variants.get(kind,[])
+ if not variants.is_empty():
+  var candidates=variants.filter(func(item):return item is AudioStream and item!=last_variants.get(kind))
+  if candidates.is_empty():candidates=variants.filter(func(item):return item is AudioStream)
+  if not candidates.is_empty():stream=candidates[visual_rng.randi_range(0,candidates.size()-1)]
+ if stream==null:return
  var voice:AudioStreamPlayer=null
  for candidate in sfx_pool:
   if not candidate.playing:voice=candidate;break
  if voice==null:return
  voice.bus="UI" if kind in ["hover","click"] else "SFX"
  voice.pitch_scale=visual_rng.randf_range(1.0-Feel.CONFIG.pitch_variation,1.0+Feel.CONFIG.pitch_variation)
- voice.stream=sounds[kind]
+ last_variants[kind]=stream
+ voice.stream=stream
  voice.play()

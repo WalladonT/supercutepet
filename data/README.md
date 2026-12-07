@@ -91,3 +91,9 @@ Save v7 adds owned IDs, claimed/pending milestones, exact choices, shop counters
 Run `tests/test_relics.gd`, `tests/test_relic_ui.gd` (graphical), data/scaling/migration suites and the balance-server tests after changing these systems. Legacy shop regression fixtures explicitly install the original three-level configuration in memory; canonical designer data (currently five levels) is not overwritten.
 
 Reward selection uses `claim_relic` to persist ownership before advancing. A failed checkpoint restores ownership, claimed milestones and the exact pending choices without consuming RNG. The selection screen stays open with an error so the player can retry; Save & menu also stays on the screen if writing fails.
+
+## Pet classes
+
+`balance.pet_classes` owns stable class IDs, names, enabled flags and count/attack/health thresholds. Pet definitions have optional `classes` arrays (missing means none). Active pets count once per class, including repeated species; reserves do not count. Only the highest qualifying threshold per class applies; different classes stack. Before innate/Relic battle-start dispatch, each side receives its class bonuses once via the shared modify_stat effect. Bonuses are fixed, battle-only and never enter saves. Current compatible definitions determine classes for historical ghosts. Disable class IDs rather than deleting referenced ones.
+
+Effects modify_stat/heal/deal_damage/retaliate support optional `target_class`: select normal targets first, then retain only members of that enabled class. This works for innate, Seal and Relic effects; original source scaling rules still apply. Missing/empty filter means all classes. No new Relic is granted automatically.

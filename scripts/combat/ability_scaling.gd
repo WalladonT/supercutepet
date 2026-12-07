@@ -18,6 +18,7 @@ static func describe(ability: Dictionary, stars: int, source: String = "innate")
 		var e: Dictionary = resolve(original, stars, source)
 		var p: Dictionary = e.parameters
 		var target: String = str(e.target).replace("_", " ")
+		if e.get("target_class", "") != "": target += " of class " + e.target_class
 		match e.type:
 			"modify_stat":
 				var stats: PackedStringArray = []

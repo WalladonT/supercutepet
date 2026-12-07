@@ -36,6 +36,10 @@ var relic_error: String = ""
 const Feel=preload("res://scripts/presentation/presentation_settings.gd")
 const VFX=preload("res://scripts/presentation/vfx_library.gd")
 const Presentation=preload("res://scripts/presentation/combat_presentation.gd")
+var battle_paused: bool = false
+var battle_finished: bool = false
+var review_battle: Dictionary = {}
+var paused_tweens: Array = []
 var action_origin:Vector2=Vector2.ZERO
 var shake_motion:Tween
 const Feedback = preload("res://scripts/ui/feedback_layer.gd")
@@ -52,6 +56,8 @@ func _ready() -> void:
 	show_menu()
 
 func clear_screen(scene_id: String) -> void:
+	if battle_paused: toggle_battle_pause()
+	battle_finished=false
 	playback_id+=1
 	if is_instance_valid(screen):
 		remove_child(screen)
@@ -439,6 +445,7 @@ func begin_battle() -> void:
 		bind_label("SavedRunIsIncompatibleWithCurrentDataResto1",notice)
 		return
 	clear_screen("battle_screen")
+	review_battle=battle
 	hud()
 	bind_label("TheCuddleClash1")
 	bind_label("YourCrew1")
@@ -477,8 +484,18 @@ func begin_battle() -> void:
 		speed_button.active = value == speed
 	status = bind_label("GetReady1")
 	bind_node("BeginBattlePanel2")
-	battle_log = screen.get_node("BattleLog")
-	bind_round("SkipToResults1",show_results,false,"Skip to results")
+	battle_log = screen.get_node("LogSidebar/BattleLog")
+	screen.get_node("PauseBattle").pressed.connect(toggle_battle_pause)
+	screen.get_node("LogToggle").pressed.connect(func():
+		var panel=screen.get_node("LogSidebar")
+		panel.visible=not panel.visible
+		screen.get_node("LogToggle").text="‹  Log" if panel.visible else "Log  ›")
+	screen.get_node("StatsToggle").pressed.connect(func():
+		var panel=screen.get_node("Performance")
+		panel.visible=not panel.visible
+		screen.get_node("StatsToggle").text="Stats  ›" if panel.visible else "‹  Stats")
+	battle_log.clear()
+	bind_round("SkipToResults1",func(): finish_battle_review(battle,true),false,"Skip playback; review battle")
 	play_events(battle, playback_id)
 
 func shake_feedback(actor:PetActor) -> void:
@@ -497,8 +514,11 @@ func play_events(battle: Dictionary, token: int) -> void:
 	var previous: Dictionary = {}
 	for event in battle.events:
 		if token != playback_id: return
+		while battle_paused and token == playback_id: await get_tree().process_frame
+		if token != playback_id: return
 		status.text = event.message
-		if event.type != "advance": battle_log.text = event.message
+		if event.type != "advance": battle_log.append_text(event.message+"\n")
+		update_performance(event.teams)
 		for line in event.teams:
 			for p in line:
 				if actors.has(p.uid):
@@ -540,9 +560,14 @@ func play_events(battle: Dictionary, token: int) -> void:
 					if p.hp <= 0: continue
 					var actor: PetActor = actors[p.uid]
 					actor.home = screen.get_node(("Friend" if side==0 else "Enemy")+str(index+1)).get_meta("formation_anchor")
-					actor.create_tween().tween_property(actor, "position", actor.home, 0.3 / speed)
+					var advance_tween=actor.create_tween()
+					actor.set_meta("advance_tween",advance_tween)
+					advance_tween.tween_property(actor, "position", actor.home, 0.3 / speed)
 					index += 1
-		await get_tree().create_timer(Presentation.delay(event,speed)).timeout
+		var remaining: float = Presentation.delay(event,speed)
+		while remaining > 0 and token == playback_id:
+			await get_tree().process_frame
+			if not battle_paused: remaining -= get_process_delta_time()
 	if token != playback_id: return
 	var display_result: String = Run.progression_result(battle.result)
 	for line in battle.teams:
@@ -555,33 +580,69 @@ func play_events(battle: Dictionary, token: int) -> void:
 	elif display_result=="defeat":Feedback.pulse(screen.get_node("ResourceBar/Heart1"),speed,Color("d2adba"))
 	music.battle_result(display_result)
 	status.text = {"victory":"Victory! Your little crew did it.", "defeat":"Defeat. A little rest, then try again.", "draw":"A draw! Both crews gave their all."}[display_result]
-	bind_button("SeeResults1",show_results,false)
+	finish_battle_review(battle)
+
+func toggle_battle_pause() -> void:
+	if battle_finished: return
+	battle_paused=not battle_paused
+	if battle_paused:
+		paused_tweens=get_tree().get_processed_tweens()
+		for tween in paused_tweens: tween.pause()
+	else:
+		for tween in paused_tweens:
+			if tween.is_valid(): tween.play()
+		paused_tweens=[]
+	for actor in actors.values(): actor.set_process(not battle_paused)
+	for particle in screen.find_children("*","CPUParticles2D",true,false):
+		if battle_paused: particle.set_meta("pause_speed",particle.speed_scale)
+		particle.speed_scale=0.0 if battle_paused else particle.get_meta("pause_speed",1.0)
+	if is_instance_valid(screen) and screen.has_node("PauseBattle"):
+		screen.get_node("PauseBattle").text="Resume" if battle_paused else "Pause"
+		battle_log.scroll_following=not battle_paused
+
+func update_performance(teams: Array) -> void:
+	screen.get_node("Performance").update_teams(teams)
+
+func finish_battle_review(battle:Dictionary,skipped:bool=false) -> void:
+	if battle_finished:return
+	if battle_paused:toggle_battle_pause()
+	playback_id+=1
+	battle_finished=true
+	if skipped:
+		battle_log.clear()
+		for event in battle.events:
+			if event.type!="advance":battle_log.append_text(event.message+"\n")
+	if battle.result=="draw" and Run.progression_result(battle.result)=="victory":
+		battle_log.append_text("Draw counts as a victory for your run.\n")
+	update_performance(battle.teams)
+	for side in 2:
+		for i in battle.teams[side].size():
+			var p:Dictionary=battle.teams[side][i]
+			var actor=actors[p.uid]
+			actor.reset_pose()
+			var advance=actor.get_meta("advance_tween") if actor.has_meta("advance_tween") else null
+			if advance and advance.is_valid():advance.kill()
+			actor.position=screen.get_node(("Friend" if side==0 else "Enemy")+str(i+1)).get_meta("formation_anchor")
+			actor.home=actor.position
+			actor.show()
+			actor.modulate=Color(1,1,1,0.55 if p.hp<=0 else 1.0)
+			actor.update_stats(p)
+	status.text=Run.progression_result(battle.result).capitalize()+"! Review your pets, performance and battle log."
+	music.battle_result(Run.progression_result(battle.result))
+	battle_log.scroll_following=false
+	screen.get_node("PauseBattle").disabled=true
+	screen.get_node("SkipToResults1").hide()
+	bind_button("SeeResults1",continue_after_battle,false,"Continue  →")
+
+func continue_after_battle() -> void:
+	if run.phase=="end":show_final_record()
+	else:show_rewards()
 
 func show_results() -> void:
-	if run.phase=="end":
-		show_final_record()
+	if is_instance_valid(screen) and screen.has_node("PauseBattle"):
+		finish_battle_review(review_battle,true)
 		return
-	music.battle_result(run.last_result)
-	clear_screen("battle_result")
-	var ended: bool = run.phase == "end"
-	var title: String = "%d-win victory!" % run.achievement if ended and run.ending != "defeat" else "Run complete" if ended else run.last_result.capitalize() + "!"
-	bind_node("ShowResultsPanel1")
-	bind_label("ShowResultsLabel1",title)
-	var mascot: String = run.occupied()[0].kind if not run.occupied().is_empty() else "hamster"
-	var actor: PetActor = bind_pet("ShowResultsPetActor1",Catalog.pet(mascot, "result"),false)
-	actor.decorative()
-	if run.last_result == "victory": actor.animate("victory", 1.0)
-	bind_label("ShowResultsLabel2","%d / %d victories     •     %d hearts remaining" % [run.wins, Repo.balance("required_wins"), run.hearts])
-	bind_label("ShowResultsLabel3","A tiny team with a very big heart." if ended else "Your pets recover fully. Next shop: %d fresh gold." % Repo.balance("gold_per_round"))
-	bind_button("ShowResultsButton1",func() -> void:
-		if ended: start_run()
-		elif not run.rewards.is_empty(): show_rewards()
-		else:
-			run.next_shop()
-			notice = "A fresh round, a fresh purse. Your crew is fully rested."
-			save()
-			show_shop(),false,"Play again" if ended else "Battle rewards  →" if not run.rewards.is_empty() else "Back to the market  →")
-	bind_button("MainMenu1",show_menu,false)
+	continue_after_battle()
 
 func relic_bar() -> void:
 	if not run.owned_relics.is_empty():
@@ -682,10 +743,11 @@ func shop_feedback(before: Dictionary) -> void:
 			var ghost := pet_actor(old[id],at,false,110)
 			ghost.animate("sell",1)
 			music.cue("sell")
+			music.cue("sellcoin")
 			get_tree().create_timer(0.7).timeout.connect(func():
 				if is_instance_valid(ghost):ghost.queue_free())
 	if run.shop_frozen!=before.get("frozen",false):
-		music.cue("freeze")
+		music.cue("freeze" if run.shop_frozen else "unfreeze")
 		for offer in screen.get_node("OffersCenter/Offers").get_children():VFX.spawn(screen,"freeze_effect",offer.position+screen.get_node("OffersCenter/Offers").position+screen.get_node("OffersCenter").position+Vector2(65,60))
 	var old_offers:Array=before.get("offers",[])
 	var rerolled=not old_offers.is_empty() and run.offers.size()==old_offers.size() and run.offers.all(func(o):return o.is_empty() or not old_offers.any(func(old_offer):return old_offer.get("uid","")==o.get("uid","")))

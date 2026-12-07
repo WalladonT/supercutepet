@@ -35,6 +35,7 @@ func simulate(left: Array, right: Array, options: Dictionary = {}) -> Dictionary
 	events = []
 	pending_deaths = []
 	emit_event("start", "Meet your rivals!")
+	preload("res://scripts/combat/pet_classes.gd").apply_start(self)
 	for side in 2:
 		for p in teams[side]: dispatch("battle_start",p,{"event_id":"battle_start","phase":"battle","battle_id":str(rng.seed)})
 	if not pending_deaths.is_empty(): resolve_faints()
@@ -88,7 +89,7 @@ func clone_team(source: Array, side: int) -> Array:
 	for original in source.slice(0,int(Repo.balance("team_size"))):
 		if original.is_empty(): continue
 		var p: Dictionary = original.duplicate(true)
-		p.merge({"side":side, "atk":Catalog.attack(p), "hp":Catalog.health(p), "max_hp":Catalog.health(p), "attacks":0, "first_hit":true, "fainted":false, "used_guard":false, "used_guardian":false, "used_echo":false, "used_rebirth":false, "used_last_stand":false}, true)
+		p.merge({"side":side, "atk":Catalog.attack(p), "hp":Catalog.health(p), "max_hp":Catalog.health(p), "attacks":0, "damage_dealt":0, "damage_taken":0, "healing_done":0, "first_hit":true, "fainted":false, "used_guard":false, "used_guardian":false, "used_echo":false, "used_rebirth":false, "used_last_stand":false}, true)
 		result.append(p)
 	return result
 
@@ -123,6 +124,8 @@ func raw_damage(target: Dictionary, amount: int, attacker: Dictionary, is_attack
 		events[-1]["blocked_all"] = int(ctx.blocked)>=int(ctx.amount)
 	amount = maxi(0,int(ctx.amount)-int(ctx.blocked))
 	var effective: int = mini(target.hp,amount)
+	target.damage_taken = int(target.get("damage_taken",0)) + effective
+	if not attacker.is_empty(): attacker.damage_dealt = int(attacker.get("damage_dealt",0)) + effective
 	target.hp -= effective
 	if target.hp==0: pending_deaths.append({"pet":target,"killer":attacker})
 	return effective
@@ -152,6 +155,7 @@ func heal(p: Dictionary, amount: int, healer: Dictionary, reason: String) -> voi
 	dispatch("before_receive_heal",p,ctx)
 	var restored: int = mini(int(ctx.amount),p.max_hp-p.hp)
 	if restored<=0: return
+	healer.healing_done = int(healer.get("healing_done",0)) + restored
 	p.hp += restored
 	emit_event("ability","%s heals %s +%d HP" % [reason,title(p),restored],healer.uid,p.uid)
 	ctx.restored = restored

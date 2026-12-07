@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/pastel_theme.tres" id="1"]
 
@@ -21,6 +21,19 @@
 [ext_resource type="PackedScene" path="res://scenes/components/pet_display.tscn" id="10"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/relic_icon.tscn" id="preview_relic"]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_performance.gd" id="performance_script"]
+
+[sub_resource type="StyleBoxFlat" id="SidebarStyle"]
+bg_color = Color(1,0.97,0.93,0.97)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="Style1"]
 bg_color = Color(1.0,0.98,0.95,0.55)
@@ -441,15 +454,6 @@ offset_right = 1202
 offset_bottom = 158
 glyph = "4x"
 
-[node name="BattleLog" type="RichTextLabel" parent="."]
-offset_left = 73
-offset_top = 542
-offset_right = 1208
-offset_bottom = 614
-theme_override_colors/default_color = Color(0.471,0.424,0.502,1)
-theme_override_font_sizes/normal_font_size = 16
-scroll_following = true
-mouse_filter = 2
 
 [node name="Selection" parent="Friend1"]
 scale = Vector2(0.863636,0.863636)
@@ -492,3 +496,88 @@ custom_minimum_size = Vector2(32,32)
 [node name="PreviewRelic3" parent="Relics" instance=ExtResource("preview_relic")]
 metadata/preview_only = true
 custom_minimum_size = Vector2(32,32)
+
+[node name="PauseBattle" type="Button" parent="."]
+offset_left = 825.0
+offset_top = 110.0
+offset_right = 975.0
+offset_bottom = 158.0
+text = "Pause"
+
+
+
+
+[node name="LogToggle" type="Button" parent="."]
+offset_left = 8.0
+offset_top = 175.0
+offset_right = 130.0
+offset_bottom = 213.0
+text = "Log  ›"
+z_index = 30
+[node name="StatsToggle" type="Button" parent="."]
+offset_left = 1140.0
+offset_top = 175.0
+offset_right = 1272.0
+offset_bottom = 213.0
+text = "‹  Stats"
+z_index = 30
+[node name="LogSidebar" type="Panel" parent="."]
+visible = false
+z_index = 30
+offset_left = 8.0
+offset_top = 219.0
+offset_right = 368.0
+offset_bottom = 625.0
+theme_override_styles/panel = SubResource("SidebarStyle")
+[node name="BattleLog" type="RichTextLabel" parent="LogSidebar"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 348.0
+offset_bottom = 394.0
+theme_override_colors/default_color = Color(0.333,0.263,0.369,1)
+theme_override_font_sizes/normal_font_size = 16
+scroll_following = true
+mouse_filter = 0
+[node name="Performance" type="PanelContainer" parent="."]
+visible = false
+z_index = 30
+offset_left = 900.0
+offset_top = 219.0
+offset_right = 1272.0
+offset_bottom = 625.0
+script = ExtResource("performance_script")
+theme_override_styles/panel = SubResource("SidebarStyle")
+[node name="Margin" type="MarginContainer" parent="Performance"]
+layout_mode = 2
+[node name="Columns" type="HBoxContainer" parent="Performance/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+[node name="Dealt" type="VBoxContainer" parent="Performance/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+[node name="Heading" type="Label" parent="Performance/Margin/Columns/Dealt"]
+layout_mode = 2
+text = "Damage dealt"
+theme_override_font_sizes/font_size = 16
+[node name="Scroll" type="ScrollContainer" parent="Performance/Margin/Columns/Dealt"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+[node name="Rows" type="VBoxContainer" parent="Performance/Margin/Columns/Dealt/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+[node name="Taken" type="VBoxContainer" parent="Performance/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+[node name="Heading" type="Label" parent="Performance/Margin/Columns/Taken"]
+layout_mode = 2
+text = "Damage taken"
+theme_override_font_sizes/font_size = 16
+[node name="Scroll" type="ScrollContainer" parent="Performance/Margin/Columns/Taken"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+[node name="Rows" type="VBoxContainer" parent="Performance/Margin/Columns/Taken/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3

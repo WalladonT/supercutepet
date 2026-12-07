@@ -1,4 +1,31 @@
-[gd_resource type="Resource" script_class="GameJuiceConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="GameJuiceConfig" load_steps=16 format=3]
 [ext_resource type="Script" path="res://scripts/presentation/juice_config.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/attack1.mp3" id="attack1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/attack2.mp3" id="attack2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/attack3.mp3" id="attack3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/attack4.mp3" id="attack4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/attack5.mp3" id="attack5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/click1.mp3" id="click1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/click2.mp3" id="click2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/click3.mp3" id="click3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/reroll.mp3" id="reroll"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sell.mp3" id="sell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sellcoin.mp3" id="sellcoin"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/starup.mp3" id="starup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/unfeeze.mp3" id="unfeeze"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/freeze.mp3" id="freeze"]
 [resource]
 script = ExtResource("1")
+pitch_variation = 0.045
+sounds = {
+"reroll": ExtResource("reroll"),
+"sell": ExtResource("sell"),
+"sellcoin": ExtResource("sellcoin"),
+"upgrade": ExtResource("starup"),
+"freeze": ExtResource("freeze"),
+"unfreeze": ExtResource("unfeeze"),
+}
+sound_variants = {
+"attack": [ExtResource("attack1"), ExtResource("attack2"), ExtResource("attack3"), ExtResource("attack4"), ExtResource("attack5")],
+"click": [ExtResource("click1"), ExtResource("click2"), ExtResource("click3")],
+}

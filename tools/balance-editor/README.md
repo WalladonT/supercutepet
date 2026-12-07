@@ -99,3 +99,19 @@ See [Chaos Run](../../CHAOS_RUN.md) for the new Global Balance controls, battle-
 Global Balance includes marketplace enablement, ordered victory milestones, offer and transaction limits, price bounds/default, and previous-run self-purchase. Maximum gold capacity is shown alongside these controls. Validation requires unique ascending positive milestones below the run limit and integer prices within capacity. Registration fee and increment are fixed at 0 and 1; reroll, resale, expiration, cross-tier/current-run purchase remain unsupported and must stay false. Free opponent pet reward settings were removed; opponent Relic spoils settings remain. Listing and transaction management is only in the debug in-game Marketplace History screen, never this editor.
 
 Battle Spoils: `Global Balance → chaos → spoils → start_stage` defaults to 11 (after stage 10). Each eligible nonterminal battle offers up to three unique unowned enabled Roguelike Relics, sampled by definition weight from the full pool. Existing pending choices remain intact. Scheduled Relic rewards remain separate. A depleted pool offers fewer choices, or none if exhausted.
+
+## Skill code and conditional recipes
+
+Open Abilities and expand **Skill code · editable JSON / IF conditions**. Use either example, customize its trigger/conditions/effects, then **Validate & apply to draft**, followed by **Save to project**. The whole bundle is checked by Godot before code reaches the form. Invalid code or stale form changes leave the draft unchanged. Code buffers persist only within the current browser tab; apply before refreshing. Undo works after applying. IDs cannot be changed here.
+
+`after_survive_damage` means take positive HP damage and survive; `after_damage` also fires on lethal damage; `after_ally_attack` means another living friend attacks. These existing engine events now have friendly dropdown names. Conditions are AND: `alive` plus `hp_below` with `ratio: 0.5` means alive AND below half HP. Example recipes grant 2 ATK to self, for this battle, at most once per exchange and three times per battle. Numerical scaling follows the selected effect-source defaults; inspect scaling metadata before saving. Multiple abilities express independent conditional branches, not mutually exclusive if/else. Arbitrary code, loops and unregistered mechanics are not executed. New mechanics still require explicit engine implementation.
+
+## Pet classes and class Relics
+
+In **Global Balance → Pet classes & team bonuses**, add a stable class ID, edit its name, enable/disable it, and add count/ATK/HP thresholds. In **Pets**, select one or more class checkboxes. The starter Mammal tiers are 2 pets → whole team +2 HP and 4 pets → whole team +4 HP (not +6), battle-only. Other starter tags are Flying, Bird and Reptile; these have no bonuses until configured.
+
+For a class Relic, create/duplicate an ability with Battle Start, Modify Stat, target All Allies, and **Target class filter: Mammal**. Set its ATK/HP values and battle duration; assign the ability to the Relic. Use team scope and a once-per-battle limit when it should apply once to the team. Validate, save and reload game data. Existing Relics and skills are not automatically modified.
+
+## Five pet rarities
+
+Pets and filters support Common (green shadow), Rare (light blue), Epic (purple), Legendary (orange), and Mythical (red). Assign rarity in Pets; edit per-level probabilities in Shop. Defaults unlock Legendary at level 4 (3%) and Mythical at level 5 (2%); level 5 Epic/Legendary/Mythical weights are 32/6/2. These are conditional pet-rarity shares with nonempty eligible pools. Existing pets retain their rarities; assign new-tier pets to populate those pools. Empty Legendary/Mythical pools produce warnings and are excluded from runtime rolls.

@@ -113,6 +113,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "target_class": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [

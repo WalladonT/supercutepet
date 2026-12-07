@@ -35,7 +35,7 @@ static var RARITY_WEIGHTS: Dictionary:
 		var rows: Array = Repo.doc("shop").get("rarity_weights",[])
 		for i in rows.size(): result[i+1] = rows[i]
 		return result
-const RARITY_COLORS = {"Common":Color("7c8376"), "Rare":Color("547d99"), "Epic":Color("9672a6")}
+const RARITY_COLORS = {"Common":Color("69bd79"), "Rare":Color("83cef2"), "Epic":Color("ad79d6"), "Legendary":Color("f5a04a"), "Mythical":Color("ed626c")}
 
 static func eligible_pets(level: int, rarity: String = "", roster: Dictionary = {}) -> Array:
 	if roster.is_empty(): roster = PETS

@@ -42,6 +42,7 @@ offset_bottom = 55
 mouse_filter = 2
 
 [node name="Selection" type="Node2D" parent="."]
+show_behind_parent = true
 script = ExtResource("6")
 
 [node name="Tier1" parent="Seals"]
@@ -49,3 +50,4 @@ texture = ExtResource("preview_seal")
 
 [node name="ProgressStar" parent="Stars/Row"]
 visible = true
+
